@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Duo Quest — 6 уровней</title>
+<title>Duo Quest — 10 уровней</title>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -55,7 +55,7 @@
 
 <div id="menu">
   <h1>DUO QUEST</h1>
-  <p>Кооперативная головоломка для двоих</p>
+  <p>Кооперативная головоломка для двоих • 10 уровней</p>
   <div class="mode-buttons">
     <button id="btn-local">🎮 Играть на одном устройстве</button>
     <button id="btn-host">🌐 Создать комнату (по сети)</button>
@@ -92,30 +92,172 @@
 </div>
 
 <script>
-// ===== MQTT CONFIG =====
 const MQTT_BROKERS = [
   'wss://broker.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt'
 ];
-const TOPIC_BASE = 'duoquest/v1/';
-const SEND_INTERVAL = 40;
+const TOPIC_BASE = 'duoquest/v2/';
+const SEND_INTERVAL = 30;
 
-// ===== GAME CONFIG =====
 const TILE = 50, COLS = 16, ROWS = 12;
 const GRAVITY = 0.8, JUMP = -17, MAX_FALL = 14, SPEED = 4;
 const PW = 38, PH = 38;
 
 const LEVELS = [
-  [ "################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#P..Q.........G#","################" ],
-  [ "################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#..........D...#","#..........D...#","#..........D...#","#P.Q._.....D..G#","################" ],
-  [ "################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#P.^...Q.^....G#","################" ],
-  [ "################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#..........D...#","#..........D...#","#..........D...#","#P._^^..Q..D..G#","################" ],
-  [ "################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#....._...D....#","#...====..D....#","#.........D....#","#P.Q......D...G#","################" ],
-  [ "################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#..........D...#","#..........D...#","#..........D...#","#P.^...Q._.D..G#","################" ]
+  // 1 — Подставка + высокая кнопка
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#....._........#",
+    "#....###....D..#",
+    "#...........D..#",
+    "#...........D..#",
+    "#P.Q........D.G#",
+    "################"
+  ],
+  // 2 — Знакомство с ящиком и временной дверью
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#P.Q.C..o..e..G#",
+    "################"
+  ],
+  // 3 — Шипы + подставка + высокая дверь
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#.._...........#",
+    "#.###......D...#",
+    "#..........D...#",
+    "#..........D...#",
+    "#P.^^Q.....D..G#",
+    "################"
+  ],
+  // 4 — Ящик для подъёма + шипы + дверь
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#....._........#",
+    "#....###...D...#",
+    "#..........D...#",
+    "#..........D...#",
+    "#P.Q.C.^^..D..G#",
+    "################"
+  ],
+  // 5 — Два замка: временная плита и высокая кнопка
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#.._...........#",
+    "#.###....e.D...#",
+    "#........e.D...#",
+    "#........e.D...#",
+    "#P.Q.C.o.e.D..G#",
+    "################"
+  ],
+  // 6 — Башня из одноразовых платформ
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#....._........#",
+    "#.....===......#",
+    "#..............#",
+    "#...===........#",
+    "#........e.D...#",
+    "#.===....e.D...#",
+    "#........e.D...#",
+    "#P.Q.C.o.e.D..G#",
+    "################"
+  ],
+  // 7 — Сбросить ящик с платформы на плиту
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#.....C........#",
+    "#....####...e..#",
+    "#.===.......e..#",
+    "#...........e..#",
+    "#P.Q.....o^^e.G#",
+    "################"
+  ],
+  // 8 — Ящик сам решает две задачи
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#....._........#",
+    "#....###...D...#",
+    "#..........D...#",
+    "#..........D...#",
+    "#P.Q.C.o.e.D..G#",
+    "################"
+  ],
+  // 9 — Плита + ящик + шипы
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#.._...........#",
+    "#..##..e...D...#",
+    "#......e...D...#",
+    "#......e...D...#",
+    "#PQ.Co.e^^.D..G#",
+    "################"
+  ],
+  // 10 — Финал: всё сразу
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..._..........#",
+    "#..###.e...D...#",
+    "#......e==.D...#",
+    "#......e...D...#",
+    "#P.Q.Coe^^.D..G#",
+    "################"
+  ]
 ];
 
 let mode = 'menu';
-let grid = [], players = [], platePressed = false;
+let grid = [], players = [], crates = [], platePressed = false, tempPlatePressed = false;
 let won = false, winTimer = 0, message = '', hurtFlash = 0;
 let level = 0;
 const keys = {};
@@ -132,7 +274,6 @@ let gameLoopRunning = false;
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
-// ===== HELPERS =====
 function genCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
@@ -153,16 +294,12 @@ function setStatus(text, color) {
   el.style.color = color || '#ff6b6b';
 }
 
-// ===== MQTT =====
 function mqttConnect(cb) {
   if (typeof mqtt === 'undefined') { cb(new Error('MQTT library not loaded')); return; }
   let idx = 0;
 
   function tryNext() {
-    if (idx >= MQTT_BROKERS.length) {
-      cb(new Error('Все серверы недоступны'));
-      return;
-    }
+    if (idx >= MQTT_BROKERS.length) { cb(new Error('Все серверы недоступны')); return; }
     const url = MQTT_BROKERS[idx++];
     let client;
     try {
@@ -173,10 +310,7 @@ function mqttConnect(cb) {
         reconnectPeriod: 0,
         keepalive: 30
       });
-    } catch (e) {
-      tryNext();
-      return;
-    }
+    } catch (e) { tryNext(); return; }
 
     let done = false;
     const timer = setTimeout(() => {
@@ -213,7 +347,6 @@ function mqttPublish(topic, obj) {
   } catch (e) { return false; }
 }
 
-// ===== GAME LOGIC =====
 function makePlayer(col, row, color) {
   const x = col*TILE + (TILE-PW)/2;
   const y = row*TILE + (TILE-PH);
@@ -221,8 +354,13 @@ function makePlayer(col, row, color) {
            color, prevY: 0, touchedGoal: false, spawnX: x, spawnY: y };
 }
 
+function makeCrate(col, row) {
+  return { x: col*TILE, y: row*TILE, w: TILE, h: TILE, vx: 0, vy: 0, prevY: 0, onGround: false };
+}
+
 function loadLevel(i) {
-  level = i; grid = []; players = []; platePressed = false;
+  level = i; grid = []; players = []; crates = [];
+  platePressed = false; tempPlatePressed = false;
   won = false; winTimer = 0; message = ''; hurtFlash = 0;
   const L = LEVELS[i];
   for (let r = 0; r < ROWS; r++) {
@@ -231,6 +369,7 @@ function loadLevel(i) {
       const ch = L[r][c];
       if (ch === 'P') { players[0] = makePlayer(c, r, '#4ea8ff'); grid[r][c] = '.'; }
       else if (ch === 'Q') { players[1] = makePlayer(c, r, '#ff9d4e'); grid[r][c] = '.'; }
+      else if (ch === 'C') { crates.push(makeCrate(c, r)); grid[r][c] = '.'; }
       else grid[r][c] = ch;
     }
   }
@@ -241,6 +380,7 @@ function isSolid(c, r) {
   const t = grid[r] ? grid[r][c] : '#';
   if (t === '#') return true;
   if (t === 'D' && !platePressed) return true;
+  if (t === 'e' && !tempPlatePressed) return true;
   return false;
 }
 
@@ -270,13 +410,74 @@ function resolveY(p) {
       p.vy = 0; return;
     } else if (grid[r] && grid[r][c] === '=') {
       if (p.vy > 0 && p.prevY + p.h <= r*TILE + 4) {
-        p.y = r*TILE - p.h;
-        p.onGround = true;
-        p.vy = 0;
-        return;
+        p.y = r*TILE - p.h; p.onGround = true; p.vy = 0; return;
       }
     }
   }
+}
+
+function resolveCrateY(cr) {
+  const l = Math.floor(cr.x / TILE);
+  const rr = Math.floor((cr.x + cr.w - 1) / TILE);
+  const t = Math.floor(cr.y / TILE);
+  const b = Math.floor((cr.y + cr.h - 1) / TILE);
+  for (let r = t; r <= b; r++) for (let c = l; c <= rr; c++) {
+    if (isSolid(c, r)) {
+      if (cr.vy > 0) { cr.y = r*TILE - cr.h; cr.onGround = true; }
+      else if (cr.vy < 0) { cr.y = (r+1)*TILE; }
+      cr.vy = 0; return;
+    } else if (grid[r] && grid[r][c] === '=') {
+      if (cr.vy > 0 && cr.prevY + cr.h <= r*TILE + 4) {
+        cr.y = r*TILE - cr.h; cr.onGround = true; cr.vy = 0; return;
+      }
+    }
+  }
+  for (const other of crates) {
+    if (other === cr) continue;
+    if (cr.vy > 0 &&
+        cr.x + cr.w > other.x && cr.x < other.x + other.w &&
+        cr.prevY + cr.h <= other.y + 2 && cr.y + cr.h >= other.y - 2) {
+      cr.y = other.y - cr.h; cr.vy = 0; cr.onGround = true; return;
+    }
+  }
+  for (const p of players) {
+    if (!p) continue;
+    if (cr.vy > 0 &&
+        cr.x + cr.w > p.x && cr.x < p.x + p.w &&
+        cr.prevY + cr.h <= p.y + 2 && cr.y + cr.h >= p.y - 2) {
+      cr.y = p.y - cr.h; cr.vy = 0; cr.onGround = true; return;
+    }
+  }
+}
+
+function tryMoveCrate(cr, dx, pusher) {
+  const nx = cr.x + dx;
+  const l = Math.floor(nx / TILE), rr = Math.floor((nx + cr.w - 1) / TILE);
+  const t = Math.floor(cr.y / TILE), b = Math.floor((cr.y + cr.h - 1) / TILE);
+  for (let r = t; r <= b; r++) for (let c = l; c <= rr; c++) {
+    if (isSolid(c, r)) return false;
+  }
+  for (const other of crates) {
+    if (other === cr) continue;
+    if (nx < other.x + other.w && nx + cr.w > other.x &&
+        cr.y < other.y + other.h && cr.y + cr.h > other.y) return false;
+  }
+  for (const p of players) {
+    if (!p || p === pusher) continue;
+    if (nx < p.x + p.w && nx + cr.w > p.x &&
+        cr.y < p.y + p.h && cr.y + cr.h > p.y) {
+      const pnx = p.x + dx;
+      const pl = Math.floor(pnx / TILE), prr = Math.floor((pnx + p.w - 1) / TILE);
+      const pt = Math.floor(p.y / TILE), pb = Math.floor((p.y + p.h - 1) / TILE);
+      for (let r = pt; r <= pb; r++) for (let c = pl; c <= prr; c++) {
+        if (isSolid(c, r)) return false;
+      }
+      if (pnx < 0 || pnx + p.w > COLS*TILE) return false;
+      p.x = pnx;
+    }
+  }
+  cr.x = nx;
+  return true;
 }
 
 function checkStack(a, b) {
@@ -308,6 +509,27 @@ function checkSpikes(p) {
   return false;
 }
 
+function checkPlates() {
+  tempPlatePressed = false;
+  for (const p of players) {
+    if (!p) continue;
+    const c = Math.floor((p.x + p.w/2) / TILE);
+    const r = Math.floor((p.y + p.h - 1) / TILE);
+    if (r >= 0 && r < ROWS && c >= 0 && c < COLS && grid[r] && grid[r][c]) {
+      if (grid[r][c] === '_') platePressed = true;
+      if (grid[r][c] === 'o') tempPlatePressed = true;
+    }
+  }
+  for (const cr of crates) {
+    const c = Math.floor((cr.x + cr.w/2) / TILE);
+    const r = Math.floor((cr.y + cr.h - 1) / TILE);
+    if (r >= 0 && r < ROWS && c >= 0 && c < COLS && grid[r] && grid[r][c]) {
+      if (grid[r][c] === '_') platePressed = true;
+      if (grid[r][c] === 'o') tempPlatePressed = true;
+    }
+  }
+}
+
 function getInputForPlayer(i) {
   if (mode === 'local') {
     if (i === 0) return { left: keys['KeyA'], right: keys['KeyD'], up: keys['KeyW'] };
@@ -326,6 +548,16 @@ function update() {
     if (winTimer <= 0 && level < LEVELS.length - 1) loadLevel(level + 1);
     return;
   }
+
+  for (const cr of crates) {
+    cr.prevY = cr.y;
+    cr.vy += GRAVITY;
+    if (cr.vy > MAX_FALL) cr.vy = MAX_FALL;
+    cr.y += cr.vy;
+    cr.onGround = false;
+    resolveCrateY(cr);
+  }
+
   for (let i = 0; i < 2; i++) {
     const p = players[i]; if (!p) continue;
     p.prevY = p.y;
@@ -334,25 +566,45 @@ function update() {
     if (inp.left)  p.vx = -SPEED;
     if (inp.right) p.vx =  SPEED;
     if (inp.up && p.onGround) { p.vy = JUMP; p.onGround = false; }
+
+    if (p.vx !== 0) {
+      const nx = p.x + p.vx;
+      for (const cr of crates) {
+        if (nx < cr.x + cr.w && nx + p.w > cr.x &&
+            p.y < cr.y + cr.h && p.y + p.h > cr.y) {
+          if (!tryMoveCrate(cr, p.vx, p)) p.vx = 0;
+          break;
+        }
+      }
+    }
+
     p.vy += GRAVITY;
     if (p.vy > MAX_FALL) p.vy = MAX_FALL;
+
     p.x += p.vx; resolveX(p);
     p.y += p.vy; p.onGround = false; resolveY(p);
+
+    for (const cr of crates) {
+      if (p.vy >= 0 &&
+          p.x + p.w > cr.x && p.x < cr.x + cr.w &&
+          p.prevY + p.h <= cr.y + 2 && p.y + p.h >= cr.y - 2) {
+        p.y = cr.y - p.h; p.vy = 0; p.onGround = true;
+      }
+    }
+
     if (p.x < 0) p.x = 0;
     if (p.x + p.w > COLS*TILE) p.x = COLS*TILE - p.w;
   }
+
   if (players[0] && players[1]) {
     checkStack(players[0], players[1]);
     checkStack(players[1], players[0]);
   }
+
   for (let i = 0; i < 2; i++) { if (players[i]) checkSpikes(players[i]); }
-  for (let i = 0; i < 2; i++) {
-    const p = players[i]; if (!p) continue;
-    const c = Math.floor((p.x + p.w/2) / TILE);
-    const r = Math.floor((p.y + p.h - 1) / TILE);
-    if (r >= 0 && r < ROWS && c >= 0 && c < COLS && grid[r] && grid[r][c] === '_')
-      platePressed = true;
-  }
+
+  checkPlates();
+
   for (let i = 0; i < 2; i++) {
     const p = players[i]; if (!p) continue;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -361,15 +613,15 @@ function update() {
         p.touchedGoal = true;
     }
   }
+
   if (players[0] && players[1] && players[0].touchedGoal && players[1].touchedGoal) {
     won = true; winTimer = 90;
     message = (level === LEVELS.length - 1)
-      ? '🎉 Победа! Все 6 уровней пройдены!'
+      ? '🎉 Победа! Все 10 уровней пройдены!'
       : 'Уровень пройден!';
   }
 }
 
-// ===== RENDER =====
 function roundRect(x,y,w,h,r) {
   ctx.beginPath();
   ctx.moveTo(x+r,y);
@@ -405,13 +657,39 @@ function drawPlayer(p) {
   }
 }
 
+function drawCrate(cr) {
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.fillRect(cr.x + 4, cr.y + cr.h - 4, cr.w - 8, 6);
+
+  ctx.fillStyle = '#7a5a2e';
+  ctx.fillRect(cr.x, cr.y, cr.w, cr.h);
+  ctx.fillStyle = '#a87a42';
+  ctx.fillRect(cr.x + 3, cr.y + 3, cr.w - 6, cr.h - 6);
+  ctx.fillStyle = '#7a5a2e';
+  ctx.fillRect(cr.x + 6, cr.y + 6, cr.w - 12, 4);
+  ctx.fillRect(cr.x + 6, cr.y + cr.h - 10, cr.w - 12, 4);
+  ctx.fillRect(cr.x + 6, cr.y + 6, 4, cr.h - 12);
+  ctx.fillRect(cr.x + cr.w - 10, cr.y + 6, 4, cr.h - 12);
+
+  ctx.strokeStyle = '#5a3e1e';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cr.x + 8, cr.y + 8);
+  ctx.lineTo(cr.x + cr.w - 8, cr.y + cr.h - 8);
+  ctx.moveTo(cr.x + cr.w - 8, cr.y + 8);
+  ctx.lineTo(cr.x + 8, cr.y + cr.h - 8);
+  ctx.stroke();
+}
+
 function render() {
   ctx.fillStyle = '#0f0f1e';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const t = grid[r] ? grid[r][c] : null;
     if (!t) continue;
     const x = c*TILE, y = r*TILE;
+
     if (t === '#') {
       ctx.fillStyle = '#2a2a4a'; ctx.fillRect(x, y, TILE, TILE);
       ctx.fillStyle = '#3a3a5c'; ctx.fillRect(x, y, TILE, 4);
@@ -419,6 +697,13 @@ function render() {
       ctx.fillStyle = platePressed ? '#7dff9e' : '#ffdd57';
       ctx.fillRect(x+5, y+TILE-12, TILE-10, 8);
       if (!platePressed) ctx.fillRect(x+5, y+TILE-20, TILE-10, 3);
+    } else if (t === 'o') {
+      ctx.fillStyle = tempPlatePressed ? '#7dff9e' : '#ff8c42';
+      ctx.fillRect(x+5, y+TILE-12, TILE-10, 8);
+      if (!tempPlatePressed) {
+        ctx.strokeStyle = 'rgba(255,140,66,0.5)';
+        ctx.strokeRect(x+3, y+3, TILE-6, TILE-6);
+      }
     } else if (t === 'D') {
       if (platePressed) {
         ctx.fillStyle = 'rgba(125,255,158,0.15)';
@@ -430,6 +715,20 @@ function render() {
       } else {
         ctx.fillStyle = '#8a4a9e'; ctx.fillRect(x, y, TILE, TILE);
         ctx.fillStyle = '#a85abe'; ctx.fillRect(x+5, y+5, TILE-10, TILE-10);
+      }
+    } else if (t === 'e') {
+      if (tempPlatePressed) {
+        ctx.fillStyle = 'rgba(125,255,158,0.15)';
+        ctx.fillRect(x, y, TILE, TILE);
+        ctx.strokeStyle = 'rgba(125,255,158,0.5)';
+        ctx.setLineDash([6,6]);
+        ctx.strokeRect(x+2, y+2, TILE-4, TILE-4);
+        ctx.setLineDash([]);
+      } else {
+        ctx.fillStyle = '#2e6a8a'; ctx.fillRect(x, y, TILE, TILE);
+        ctx.fillStyle = '#3e8ab0'; ctx.fillRect(x+5, y+5, TILE-10, TILE-10);
+        ctx.fillStyle = '#ff8c42';
+        ctx.fillRect(x+12, y+12, TILE-24, TILE-24);
       }
     } else if (t === 'G') {
       ctx.fillStyle = '#7dff9e';
@@ -462,18 +761,21 @@ function render() {
       ctx.fillRect(x, y, TILE, 4);
     }
   }
+
+  for (const cr of crates) drawCrate(cr);
   for (const p of players) if (p) drawPlayer(p);
+
   if (hurtFlash > 0) {
     ctx.fillStyle = 'rgba(255,60,60,' + (0.3 * (hurtFlash/60)) + ')';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
+
   ctx.fillStyle = '#fff';
   ctx.font = '16px Arial';
   ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   ctx.fillText('Уровень ' + (level+1) + ' / ' + LEVELS.length, 12, 12);
 }
 
-// ===== CONTROLS =====
 function attachBtnHandler(btn) {
   const key = btn.dataset.key;
   const pointers = new Set();
@@ -519,7 +821,6 @@ const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0 ||
                 window.matchMedia('(pointer: coarse)').matches;
 if (isTouch) document.body.classList.add('is-touch');
 
-// ===== NETWORKING =====
 function startHost() {
   if (typeof mqtt === 'undefined') { alert('Библиотека не загрузилась. Обнови страницу.'); return; }
 
@@ -673,7 +974,15 @@ function onHostData(d) {
         players[i].touchedGoal = d.p[i][2];
       }
     }
+    if (d.c) {
+      for (var k = 0; k < d.c.length; k++) {
+        if (!crates[k]) crates[k] = { x: d.c[k][0], y: d.c[k][1], w: TILE, h: TILE, vx: 0, vy: 0, onGround: false };
+        else { crates[k].x = d.c[k][0]; crates[k].y = d.c[k][1]; }
+      }
+      crates.length = d.c.length;
+    }
     platePressed = d.pp;
+    tempPlatePressed = !!d.tp;
     won = d.w;
     message = d.m;
     hurtFlash = d.hf;
@@ -689,7 +998,10 @@ function broadcastState() {
   mqttPublish(hostTopicUrl, {
     t: 's',
     p: players.map(p => p ? [Math.round(p.x), Math.round(p.y), p.touchedGoal] : null),
-    pp: platePressed, w: won, lv: level, m: message, hf: hurtFlash
+    c: crates.map(cr => [Math.round(cr.x), Math.round(cr.y)]),
+    pp: platePressed,
+    tp: tempPlatePressed,
+    w: won, lv: level, m: message, hf: hurtFlash
   });
 }
 
@@ -745,7 +1057,6 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-// ===== EVENTS =====
 document.addEventListener('keydown', function(e) {
   keys[e.code] = true;
   if (e.code === 'KeyR' && (mode === 'local' || mode === 'host')) loadLevel(level);
