@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Duo Quest — 6 уровней</title>
-<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #0f0f1e; touch-action: none; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', Arial, sans-serif; color: #eee; }
@@ -92,15 +92,22 @@
 </div>
 
 <script>
-// ===== MQTT CONFIG =====
-const MQTT_BROKERS = [
-  'wss://broker.emqx.io:8084/mqtt',
-  'wss://broker.hivemq.com:8884/mqtt'
-];
-const TOPIC_BASE = 'duoquest/v1/';
-const SEND_INTERVAL = 40;
+const PEER_PREFIX = 'duoquest-';
+const PEER_OPTIONS = {
+  host: 'xfenix.ru',
+  port: 443,
+  path: '/',
+  secure: true,
+  key: 'peerjs',
+  config: {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' }
+    ]
+  }
+};
 
-// ===== GAME CONFIG =====
 const TILE = 50, COLS = 16, ROWS = 12;
 const GRAVITY = 0.8, JUMP = -17, MAX_FALL = 14, SPEED = 4;
 const PW = 38, PH = 38;
@@ -120,19 +127,13 @@ let won = false, winTimer = 0, message = '', hurtFlash = 0;
 let level = 0;
 const keys = {};
 const remoteInput = { left: false, right: false, up: false };
-
-let mqttClient = null;
+let peer = null, conn = null;
 let roomCode = '';
-let hostTopicUrl = '';
-let clientTopicUrl = '';
-let connectAttemptId = 0;
-let lastSendTime = 0, lastInputSendTime = 0;
 let gameLoopRunning = false;
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
-// ===== HELPERS =====
 function genCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
@@ -153,67 +154,6 @@ function setStatus(text, color) {
   el.style.color = color || '#ff6b6b';
 }
 
-// ===== MQTT =====
-function mqttConnect(cb) {
-  if (typeof mqtt === 'undefined') { cb(new Error('MQTT library not loaded')); return; }
-  let idx = 0;
-
-  function tryNext() {
-    if (idx >= MQTT_BROKERS.length) {
-      cb(new Error('Все серверы недоступны'));
-      return;
-    }
-    const url = MQTT_BROKERS[idx++];
-    let client;
-    try {
-      client = mqtt.connect(url, {
-        clientId: 'dq-' + Math.random().toString(36).substr(2, 14),
-        clean: true,
-        connectTimeout: 8000,
-        reconnectPeriod: 0,
-        keepalive: 30
-      });
-    } catch (e) {
-      tryNext();
-      return;
-    }
-
-    let done = false;
-    const timer = setTimeout(() => {
-      if (done) return;
-      done = true;
-      try { client.end(true); } catch(_){}
-      tryNext();
-    }, 9000);
-
-    client.on('connect', () => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      cb(null, client);
-    });
-
-    client.on('error', () => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      try { client.end(true); } catch(_){}
-      tryNext();
-    });
-  }
-
-  tryNext();
-}
-
-function mqttPublish(topic, obj) {
-  if (!mqttClient || !mqttClient.connected) return false;
-  try {
-    mqttClient.publish(topic, JSON.stringify(obj), { qos: 0 });
-    return true;
-  } catch (e) { return false; }
-}
-
-// ===== GAME LOGIC =====
 function makePlayer(col, row, color) {
   const x = col*TILE + (TILE-PW)/2;
   const y = row*TILE + (TILE-PH);
@@ -369,7 +309,6 @@ function update() {
   }
 }
 
-// ===== RENDER =====
 function roundRect(x,y,w,h,r) {
   ctx.beginPath();
   ctx.moveTo(x+r,y);
@@ -473,7 +412,6 @@ function render() {
   ctx.fillText('Уровень ' + (level+1) + ' / ' + LEVELS.length, 12, 12);
 }
 
-// ===== CONTROLS =====
 function attachBtnHandler(btn) {
   const key = btn.dataset.key;
   const pointers = new Set();
@@ -519,139 +457,96 @@ const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0 ||
                 window.matchMedia('(pointer: coarse)').matches;
 if (isTouch) document.body.classList.add('is-touch');
 
-// ===== NETWORKING =====
 function startHost() {
-  if (typeof mqtt === 'undefined') { alert('Библиотека не загрузилась. Обнови страницу.'); return; }
-
-  connectAttemptId++;
-  const myId = connectAttemptId;
-
+  if (typeof Peer === 'undefined') { alert('Не удалось загрузить PeerJS'); return; }
   roomCode = genCode();
   document.getElementById('room-code-display').textContent = roomCode;
-  document.getElementById('wait-status').textContent = '⏳ Ожидание игрока 2...';
+  document.getElementById('wait-status').textContent = '⏳ Подключение к серверу...';
   showScreen('waiting');
 
-  mqttConnect((err, client) => {
-    if (myId !== connectAttemptId) {
-      if (client) try { client.end(true); } catch(_){}
-      return;
-    }
-    if (err) {
-      alert('Не удалось подключиться к серверу: ' + err.message + '\nПроверь интернет.');
+  try {
+    peer = new Peer(PEER_PREFIX + roomCode, PEER_OPTIONS);
+  } catch (e) {
+    alert('Ошибка создания Peer: ' + e.message);
+    returnToMenu();
+    return;
+  }
+
+  peer.on('open', function() {
+    document.getElementById('wait-status').textContent = '⏳ Ожидание игрока 2...';
+  });
+
+  peer.on('connection', function(c) {
+    conn = c;
+    conn.on('open', function() {
+      document.getElementById('wait-status').textContent = '✅ Подключён! Начинаем...';
+      setTimeout(function() { startGame('host'); }, 700);
+    });
+    conn.on('data', onClientData);
+    conn.on('close', function() {
+      if (mode === 'host') { alert('Соединение потеряно'); returnToMenu(); }
+    });
+  });
+
+  peer.on('error', function(err) {
+    if (err.type === 'unavailable-id') {
+      try { peer.destroy(); } catch(_){}
+      startHost();
+    } else {
+      alert('Ошибка сервера: ' + err.type);
       returnToMenu();
-      return;
     }
-
-    mode = 'host';
-    mqttClient = client;
-    clientTopicUrl = TOPIC_BASE + roomCode + '/c2h';
-    hostTopicUrl = TOPIC_BASE + roomCode + '/h2c';
-
-    client.subscribe(clientTopicUrl, { qos: 0 }, (err) => {
-      if (err) { alert('Ошибка подписки'); returnToMenu(); return; }
-    });
-
-    client.on('message', (topic, payload) => {
-      if (topic !== clientTopicUrl) return;
-      try {
-        const msg = JSON.parse(payload.toString());
-        handleHostMessage(msg);
-      } catch (e) {}
-    });
-
-    client.on('close', () => {
-      if (mode === 'host') {
-        alert('Соединение потеряно');
-        returnToMenu();
-      }
-    });
   });
 }
 
-function handleHostMessage(msg) {
-  if (msg.t === 'join') {
-    document.getElementById('wait-status').textContent = '✅ Подключён! Начинаем...';
-    mqttPublish(hostTopicUrl, { t: 'welcome' });
-    setTimeout(() => startGame('host'), 700);
-  } else if (msg.t === 'i') {
-    onClientData(msg);
-  }
-}
-
 function startClient(code) {
-  if (typeof mqtt === 'undefined') { alert('Библиотека не загрузилась. Обнови страницу.'); return; }
+  if (typeof Peer === 'undefined') { alert('Не удалось загрузить PeerJS'); return; }
   code = (code || '').trim().toUpperCase();
   if (code.length !== 6) { setStatus('Код должен быть из 6 символов'); return; }
-
-  connectAttemptId++;
-  const myId = connectAttemptId;
-
-  roomCode = code;
   document.getElementById('connecting-status').textContent = '⏳ Подключаемся к ' + code + '...';
   showScreen('connecting');
 
-  mqttConnect((err, client) => {
-    if (myId !== connectAttemptId) {
-      if (client) try { client.end(true); } catch(_){}
-      return;
-    }
-    if (err) {
-      setStatus('Ошибка: ' + err.message);
-      document.getElementById('connecting-status').textContent = '❌ Не удалось подключиться';
+  try {
+    peer = new Peer(undefined, PEER_OPTIONS);
+  } catch (e) {
+    setStatus('Ошибка Peer: ' + e.message);
+    returnToMenu();
+    return;
+  }
+
+  let connected = false;
+  const timer = setTimeout(function() {
+    if (!connected) {
+      setStatus('Сервер не отвечает. Попробуй позже.');
+      document.getElementById('connecting-status').textContent = '❌ Таймаут';
       returnToMenu();
-      return;
     }
+  }, 15000);
 
-    mode = 'client';
-    mqttClient = client;
-    clientTopicUrl = TOPIC_BASE + code + '/c2h';
-    hostTopicUrl = TOPIC_BASE + code + '/h2c';
-
-    let connected = false;
-    let joinAttempts = 0;
-    const maxAttempts = 5;
-    let joinTimer = null;
-
-    client.subscribe(hostTopicUrl, { qos: 0 }, (err) => {
-      if (err) { alert('Ошибка подписки'); returnToMenu(); return; }
-
-      const sendJoin = () => mqttPublish(clientTopicUrl, { t: 'join' });
-      sendJoin();
-      joinTimer = setInterval(() => {
-        if (connected) { clearInterval(joinTimer); return; }
-        joinAttempts++;
-        if (joinAttempts >= maxAttempts) {
-          clearInterval(joinTimer);
-          setStatus('Комната не найдена');
-          document.getElementById('connecting-status').textContent = '❌ Комната не найдена';
-          returnToMenu();
-          return;
-        }
-        sendJoin();
-      }, 1500);
+  peer.on('open', function() {
+    conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    conn.on('open', function() {
+      connected = true;
+      clearTimeout(timer);
+      document.getElementById('connecting-status').textContent = '✅ Подключено!';
+      setTimeout(function() { startGame('client'); }, 700);
     });
-
-    client.on('message', (topic, payload) => {
-      if (topic !== hostTopicUrl) return;
-      try {
-        const msg = JSON.parse(payload.toString());
-        if (msg.t === 'welcome' && !connected) {
-          connected = true;
-          if (joinTimer) clearInterval(joinTimer);
-          document.getElementById('connecting-status').textContent = '✅ Подключено!';
-          setTimeout(() => startGame('client'), 700);
-        } else {
-          onHostData(msg);
-        }
-      } catch (e) {}
+    conn.on('data', onHostData);
+    conn.on('close', function() {
+      if (mode === 'client') { alert('Соединение потеряно'); returnToMenu(); }
     });
+  });
 
-    client.on('close', () => {
-      if (mode === 'client') {
-        alert('Соединение потеряно');
-        returnToMenu();
-      }
-    });
+  peer.on('error', function(err) {
+    clearTimeout(timer);
+    if (err.type === 'peer-unavailable') {
+      setStatus('Комната не найдена. Проверь код.');
+      document.getElementById('connecting-status').textContent = '❌ Комната не найдена';
+    } else {
+      setStatus('Ошибка: ' + err.type);
+    }
+    try { if (peer) peer.destroy(); } catch(_){}
+    setTimeout(returnToMenu, 1500);
   });
 }
 
@@ -681,25 +576,17 @@ function onHostData(d) {
 }
 
 function broadcastState() {
-  if (!mqttClient || !mqttClient.connected) return;
-  const now = performance.now();
-  if (now - lastSendTime < SEND_INTERVAL) return;
-  lastSendTime = now;
-
-  mqttPublish(hostTopicUrl, {
+  if (!conn || !conn.open) return;
+  conn.send({
     t: 's',
-    p: players.map(p => p ? [Math.round(p.x), Math.round(p.y), p.touchedGoal] : null),
+    p: players.map(function(p) { return p ? [Math.round(p.x), Math.round(p.y), p.touchedGoal] : null; }),
     pp: platePressed, w: won, lv: level, m: message, hf: hurtFlash
   });
 }
 
 function sendInput() {
-  if (!mqttClient || !mqttClient.connected) return;
-  const now = performance.now();
-  if (now - lastInputSendTime < SEND_INTERVAL) return;
-  lastInputSendTime = now;
-
-  mqttPublish(clientTopicUrl, {
+  if (!conn || !conn.open) return;
+  conn.send({
     t: 'i',
     l: keys['ArrowLeft'] || keys['KeyA'],
     r: keys['ArrowRight'] || keys['KeyD'],
@@ -723,14 +610,9 @@ function startGame(m) {
 }
 
 function returnToMenu() {
-  connectAttemptId++;
+  if (peer) { try { peer.destroy(); } catch(_) {} peer = null; }
+  conn = null;
   mode = 'menu';
-  if (mqttClient) {
-    try { mqttClient.end(true); } catch(_){}
-    mqttClient = null;
-  }
-  hostTopicUrl = '';
-  clientTopicUrl = '';
   showScreen('menu');
   setStatus('');
   document.getElementById('code-input').value = '';
@@ -745,7 +627,6 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-// ===== EVENTS =====
 document.addEventListener('keydown', function(e) {
   keys[e.code] = true;
   if (e.code === 'KeyR' && (mode === 'local' || mode === 'host')) loadLevel(level);
