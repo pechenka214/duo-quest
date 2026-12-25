@@ -36,52 +36,18 @@
   #restartBtn { top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); }
   #exitBtn { top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); }
 
-  /* Level bar */
-  #levelBar {
-    position: fixed;
-    top: max(8px, env(safe-area-inset-top));
-    left: 50%; transform: translateX(-50%);
-    display: flex; align-items: center; gap: 6px; z-index: 30;
-  }
-  #levelBar button {
-    background: rgba(30,30,60,0.85);
-    border: 2px solid rgba(255,255,255,0.3);
-    color: #fff; border-radius: 10px; height: 38px;
-    font-family: inherit; cursor: pointer; touch-action: manipulation;
-    display: flex; align-items: center; justify-content: center;
-  }
+  #levelBar { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; z-index: 30; }
+  #levelBar button { background: rgba(30,30,60,0.85); border: 2px solid rgba(255,255,255,0.3); color: #fff; border-radius: 10px; height: 38px; font-family: inherit; cursor: pointer; touch-action: manipulation; display: flex; align-items: center; justify-content: center; }
   #prevLvBtn, #nextLvBtn { width: 38px; font-size: 16px; padding: 0; }
   #lvBtn { padding: 0 12px; font-size: 14px; font-weight: bold; min-width: 86px; }
 
-  /* Level modal */
-  #levelModal {
-    position: fixed; inset: 0; background: rgba(5,5,15,0.85);
-    display: none; align-items: center; justify-content: center;
-    z-index: 200; padding: 20px;
-  }
-  #levelModal .modal-box {
-    background: #16162a; border: 2px solid #3a3a5c; border-radius: 16px;
-    padding: 18px; width: 100%; max-width: 360px; text-align: center;
-  }
+  #levelModal { position: fixed; inset: 0; background: rgba(5,5,15,0.85); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+  #levelModal .modal-box { background: #16162a; border: 2px solid #3a3a5c; border-radius: 16px; padding: 18px; width: 100%; max-width: 360px; text-align: center; }
   #levelModal h2 { margin: 0 0 14px; font-size: 18px; }
-  #levelGrid {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: 8px; margin-bottom: 16px;
-  }
-  #levelGrid button {
-    padding: 12px 0; font-size: 16px; font-weight: bold;
-    border-radius: 10px; border: 2px solid #3a3a5c;
-    background: #1e1e38; color: #eee; cursor: pointer;
-    font-family: inherit; touch-action: manipulation;
-  }
-  #levelGrid button.cur {
-    border-color: #4ea8ff; background: #2a4a7a; color: #fff;
-  }
-  #closeModalBtn {
-    padding: 10px 24px; font-size: 15px; border-radius: 10px;
-    border: 2px solid #3a3a5c; background: #1e1e38; color: #eee;
-    cursor: pointer; font-family: inherit;
-  }
+  #levelGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  #levelGrid button { padding: 12px 0; font-size: 16px; font-weight: bold; border-radius: 10px; border: 2px solid #3a3a5c; background: #1e1e38; color: #eee; cursor: pointer; font-family: inherit; touch-action: manipulation; }
+  #levelGrid button.cur { border-color: #4ea8ff; background: #2a4a7a; color: #fff; }
+  #closeModalBtn { padding: 10px 24px; font-size: 15px; border-radius: 10px; border: 2px solid #3a3a5c; background: #1e1e38; color: #eee; cursor: pointer; font-family: inherit; }
 
   #controls { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
   body:not(.is-touch) #controls { display: none; }
@@ -346,7 +312,7 @@ const LEVELS = [
     "#P.Q.M.^^..D..G#",
     "################"
   ],
-  // 13 — Конвейеры
+  // 13 — Конвейеры в полу
   [
     "################",
     "#..............#",
@@ -361,7 +327,7 @@ const LEVELS = [
     "#P.Q..>>..<<..G#",
     "################"
   ],
-  // 14 — Батут к высокой кнопке
+  // 14 — Батут сдвинут правее, чтобы не быть под платформой
   [
     "################",
     "#..............#",
@@ -373,7 +339,7 @@ const LEVELS = [
     "#...........D..#",
     "#...........D..#",
     "#...........D..#",
-    "#P.Q...T....D.G#",
+    "#P.Q....T...D.G#",
     "################"
   ],
   // 15 — Конвейер и ящик
@@ -391,7 +357,7 @@ const LEVELS = [
     "#P.Q.C>>>o..e.G#",
     "################"
   ],
-  // 16 — Батут через шипы
+  // 16 — Батут сдвинут вправо на 1 блок
   [
     "################",
     "#..............#",
@@ -403,7 +369,7 @@ const LEVELS = [
     "#..............#",
     "#..............#",
     "#..............#",
-    "#P.Q..T..^^^..G#",
+    "#P.Q...T.^^^..G#",
     "################"
   ],
   // 17 — Моб и батут
@@ -451,7 +417,7 @@ const LEVELS = [
     "#P.Q.Co.T.eD..G#",
     "################"
   ],
-  // 20 — Финал: всё сразу
+  // 20 — Финал
   [
     "################",
     "#..............#",
@@ -648,7 +614,6 @@ function isSolid(c, r) {
   if (t === '#') return true;
   if (t === 'D' && !platePressed) return true;
   if (t === 'e' && !tempPlatePressed) return true;
-  if (t === '>' || t === '<' || t === 'T') return true;
   return false;
 }
 
@@ -673,21 +638,9 @@ function resolveY(p) {
   const b = Math.floor((p.y + p.h - 1) / TILE);
   for (let r = t; r <= b; r++) for (let c = l; c <= rr; c++) {
     if (isSolid(c, r)) {
-      const tile = grid[r] ? grid[r][c] : '#';
-      if (p.vy > 0) {
-        p.y = r*TILE - p.h;
-        if (tile === 'T' && p.isPlayer) {
-          p.vy = BOUNCE_VY;
-          p.onGround = false;
-        } else {
-          p.onGround = true;
-          p.vy = 0;
-        }
-      } else if (p.vy < 0) {
-        p.y = (r+1)*TILE;
-        p.vy = 0;
-      }
-      return;
+      if (p.vy > 0) { p.y = r*TILE - p.h; p.onGround = true; }
+      else if (p.vy < 0) { p.y = (r+1)*TILE; }
+      p.vy = 0; return;
     } else if (grid[r] && grid[r][c] === '=') {
       if (p.vy > 0 && p.prevY + p.h <= r*TILE + 4) {
         p.y = r*TILE - p.h; p.onGround = true; p.vy = 0; return;
@@ -913,9 +866,9 @@ function update() {
     resolveCrateY(cr);
     if (cr.onGround) {
       const fc = Math.floor((cr.x + cr.w/2) / TILE);
-      const fr = Math.floor((cr.y + cr.h + 2) / TILE);
-      if (grid[fr] && grid[fr][fc] === '>') conveyorMoveCrate(cr, 1.5);
-      else if (grid[fr] && grid[fr][fc] === '<') conveyorMoveCrate(cr, -1.5);
+      const fr = Math.floor((cr.y + cr.h - 2) / TILE);
+      if (grid[fr] && grid[fr][fc] === '>') conveyorMoveCrate(cr, 2.5);
+      else if (grid[fr] && grid[fr][fc] === '<') conveyorMoveCrate(cr, -2.5);
     }
   }
 
@@ -955,11 +908,24 @@ function update() {
 
     if (p.onGround) {
       const fc = Math.floor((p.x + p.w/2) / TILE);
-      const fr = Math.floor((p.y + p.h + 2) / TILE);
-      if (grid[fr] && grid[fr][fc] === '>') {
-        p.x += 1.8; resolveX(p);
-      } else if (grid[fr] && grid[fr][fc] === '<') {
-        p.x -= 1.8; resolveX(p);
+      const fr = Math.floor((p.y + p.h - 2) / TILE);
+      const tile = grid[fr] ? grid[fr][fc] : '.';
+      if (tile === 'T') {
+        p.vy = BOUNCE_VY;
+        p.onGround = false;
+      } else if (tile === '>' || tile === '<') {
+        const dir = tile === '>' ? 1 : -1;
+        const dx = dir * 4.5;
+        const nx = p.x + dx;
+        let blocked = false;
+        for (const cr of crates) {
+          if (nx < cr.x + cr.w && nx + p.w > cr.x &&
+              p.y < cr.y + cr.h && p.y + p.h > cr.y) {
+            if (!tryMoveCrate(cr, dx, p)) blocked = true;
+            break;
+          }
+        }
+        if (!blocked) { p.x = nx; resolveX(p); }
       }
     }
 
@@ -1171,33 +1137,37 @@ function render() {
       ctx.fillStyle = '#6aa8d8';
       ctx.fillRect(x, y, TILE, 4);
     } else if (t === '>' || t === '<') {
-      ctx.fillStyle = '#33334d';
-      ctx.fillRect(x, y + TILE - 16, TILE, 16);
+      // Встроенная в пол лента конвейера
+      ctx.fillStyle = '#1c1c30';
+      ctx.fillRect(x, y + TILE - 10, TILE, 10);
+      ctx.fillStyle = '#44446a';
+      ctx.fillRect(x, y + TILE - 10, TILE, 2);
       ctx.fillStyle = '#ffdd57';
-      const dir = t === '>' ? 1 : -1;
       for (let k = 0; k < 3; k++) {
-        const cx = x + TILE/2 + (k - 1) * 13 * dir;
-        const cy = y + TILE - 8;
+        const dir = t === '>' ? 1 : -1;
+        const cx = x + TILE/2 + (k - 1) * 12 * dir;
+        const cy = y + TILE - 4;
         ctx.beginPath();
         if (t === '>') {
-          ctx.moveTo(cx - 4, cy - 5);
-          ctx.lineTo(cx + 4, cy);
-          ctx.lineTo(cx - 4, cy + 5);
+          ctx.moveTo(cx - 3, cy - 4);
+          ctx.lineTo(cx + 3, cy);
+          ctx.lineTo(cx - 3, cy + 4);
         } else {
-          ctx.moveTo(cx + 4, cy - 5);
-          ctx.lineTo(cx - 4, cy);
-          ctx.lineTo(cx + 4, cy + 5);
+          ctx.moveTo(cx + 3, cy - 4);
+          ctx.lineTo(cx - 3, cy);
+          ctx.lineTo(cx + 3, cy + 4);
         }
         ctx.closePath();
         ctx.fill();
       }
     } else if (t === 'T') {
-      ctx.fillStyle = '#2e7a4a';
-      ctx.fillRect(x + 4, y + TILE - 14, TILE - 8, 14);
+      // Встроенный в пол батут
+      ctx.fillStyle = '#1f4a32';
+      ctx.fillRect(x + 2, y + TILE - 8, TILE - 4, 8);
       ctx.fillStyle = '#55ff9a';
-      ctx.fillRect(x + 8, y + TILE - 22, TILE - 16, 8);
-      ctx.fillStyle = '#2e7a4a';
-      ctx.fillRect(x + 14, y + TILE - 26, TILE - 28, 4);
+      ctx.fillRect(x + 6, y + TILE - 14, TILE - 12, 6);
+      ctx.fillStyle = '#aaffcc';
+      ctx.fillRect(x + 10, y + TILE - 16, TILE - 20, 3);
     }
   }
 
@@ -1536,7 +1506,6 @@ document.getElementById('restartBtn').addEventListener('click', function() {
 });
 document.getElementById('exitBtn').addEventListener('click', returnToMenu);
 
-// Level bar controls
 document.getElementById('prevLvBtn').addEventListener('click', function() {
   if (mode === 'menu') return;
   requestLevel(level - 1);
