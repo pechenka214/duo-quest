@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Duo Quest — 10 уровней</title>
+<title>Duo Quest — 20 уровней</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #0f0f1e; touch-action: none; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', Arial, sans-serif; color: #eee; }
@@ -28,16 +28,64 @@
   #waiting button, #connecting button { padding: 12px 24px; font-size: 15px; border-radius: 10px; border: 2px solid #3a3a5c; background: #1a1a30; color: #eee; cursor: pointer; font-family: inherit; touch-action: manipulation; }
   #game-ui { position: fixed; inset: 0; display: none; }
   #wrapper { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-  body.is-touch #wrapper { padding-bottom: 130px; }
+  body.is-touch #wrapper { padding-bottom: 165px; }
   #game { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; box-shadow: 0 0 40px rgba(80,120,255,0.4); border-radius: 8px; }
-  #hint { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); padding: 4px 12px; background: rgba(0,0,0,0.5); border-radius: 8px; font-size: 12px; color: #aaa; pointer-events: none; z-index: 5; white-space: nowrap; }
-  #msg { position: fixed; top: 44px; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: bold; color: #7dff9e; text-shadow: 0 0 12px rgba(125,255,158,0.6); pointer-events: none; z-index: 5; text-align: center; min-height: 24px; }
+  #hint { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); padding: 4px 12px; background: rgba(0,0,0,0.5); border-radius: 8px; font-size: 11px; color: #aaa; pointer-events: none; z-index: 5; white-space: nowrap; }
+  #msg { position: fixed; top: 82px; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: bold; color: #7dff9e; text-shadow: 0 0 12px rgba(125,255,158,0.6); pointer-events: none; z-index: 5; text-align: center; min-height: 24px; }
   #restartBtn, #exitBtn { position: fixed; width: 42px; height: 42px; border-radius: 50%; background: rgba(30,30,60,0.75); border: 2px solid rgba(255,255,255,0.3); color: #fff; font-size: 18px; cursor: pointer; z-index: 10; touch-action: manipulation; display: flex; align-items: center; justify-content: center; padding: 0; font-family: inherit; }
   #restartBtn { top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); }
   #exitBtn { top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); }
+
+  /* Level bar */
+  #levelBar {
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px; z-index: 30;
+  }
+  #levelBar button {
+    background: rgba(30,30,60,0.85);
+    border: 2px solid rgba(255,255,255,0.3);
+    color: #fff; border-radius: 10px; height: 38px;
+    font-family: inherit; cursor: pointer; touch-action: manipulation;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #prevLvBtn, #nextLvBtn { width: 38px; font-size: 16px; padding: 0; }
+  #lvBtn { padding: 0 12px; font-size: 14px; font-weight: bold; min-width: 86px; }
+
+  /* Level modal */
+  #levelModal {
+    position: fixed; inset: 0; background: rgba(5,5,15,0.85);
+    display: none; align-items: center; justify-content: center;
+    z-index: 200; padding: 20px;
+  }
+  #levelModal .modal-box {
+    background: #16162a; border: 2px solid #3a3a5c; border-radius: 16px;
+    padding: 18px; width: 100%; max-width: 360px; text-align: center;
+  }
+  #levelModal h2 { margin: 0 0 14px; font-size: 18px; }
+  #levelGrid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; margin-bottom: 16px;
+  }
+  #levelGrid button {
+    padding: 12px 0; font-size: 16px; font-weight: bold;
+    border-radius: 10px; border: 2px solid #3a3a5c;
+    background: #1e1e38; color: #eee; cursor: pointer;
+    font-family: inherit; touch-action: manipulation;
+  }
+  #levelGrid button.cur {
+    border-color: #4ea8ff; background: #2a4a7a; color: #fff;
+  }
+  #closeModalBtn {
+    padding: 10px 24px; font-size: 15px; border-radius: 10px;
+    border: 2px solid #3a3a5c; background: #1e1e38; color: #eee;
+    cursor: pointer; font-family: inherit;
+  }
+
   #controls { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
   body:not(.is-touch) #controls { display: none; }
-  .pad { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: auto; }
+  .pad { position: absolute; bottom: max(48px, calc(env(safe-area-inset-bottom) + 28px)); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: auto; }
   .pad .bottom { display: flex; gap: 8px; }
   .pad.left { left: max(16px, env(safe-area-inset-left)); }
   .pad.right { right: max(16px, env(safe-area-inset-right)); }
@@ -54,7 +102,7 @@
 
 <div id="menu">
   <h1>DUO QUEST</h1>
-  <p>Кооперативная головоломка для двоих • 10 уровней</p>
+  <p>Кооперативная головоломка для двоих • 20 уровней</p>
   <div class="mode-buttons">
     <button id="btn-local">🎮 Играть на одном устройстве</button>
     <button id="btn-host">🌐 Создать комнату (по сети)</button>
@@ -85,9 +133,22 @@
   <div id="wrapper"><canvas id="game" width="800" height="600"></canvas></div>
   <div id="hint"></div>
   <div id="msg"></div>
+  <div id="levelBar">
+    <button id="prevLvBtn">◀</button>
+    <button id="lvBtn">1 / 20</button>
+    <button id="nextLvBtn">▶</button>
+  </div>
   <button id="restartBtn" aria-label="Заново">↻</button>
   <button id="exitBtn" aria-label="Выйти">✕</button>
   <div id="controls"></div>
+</div>
+
+<div id="levelModal">
+  <div class="modal-box">
+    <h2>Выбор уровня</h2>
+    <div id="levelGrid"></div>
+    <button id="closeModalBtn">Закрыть</button>
+  </div>
 </div>
 
 <script>
@@ -95,14 +156,17 @@ const MQTT_BROKERS = [
   'wss://broker.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt'
 ];
-const TOPIC_BASE = 'duoquest/v3/';
+const TOPIC_BASE = 'duoquest/v5/';
 const SEND_INTERVAL = 30;
 
 const TILE = 50, COLS = 16, ROWS = 12;
 const GRAVITY = 0.8, JUMP = -17, MAX_FALL = 14, SPEED = 4;
 const PW = 38, PH = 38;
+const MOB_W = 42, MOB_H = 34, MOB_SPEED = 1.25;
+const BOUNCE_VY = -23;
 
 const LEVELS = [
+  // 1
   [
     "################",
     "#..............#",
@@ -117,6 +181,7 @@ const LEVELS = [
     "#P.Q........D.G#",
     "################"
   ],
+  // 2
   [
     "################",
     "#..............#",
@@ -131,6 +196,7 @@ const LEVELS = [
     "#P.Q.C..o..e..G#",
     "################"
   ],
+  // 3
   [
     "################",
     "#..............#",
@@ -145,6 +211,7 @@ const LEVELS = [
     "#P.Q.^^....D..G#",
     "################"
   ],
+  // 4
   [
     "################",
     "#..............#",
@@ -159,6 +226,7 @@ const LEVELS = [
     "#P.Q..^^C..D..G#",
     "################"
   ],
+  // 5
   [
     "################",
     "#..............#",
@@ -173,6 +241,7 @@ const LEVELS = [
     "#P.Q.C.o.e.D..G#",
     "################"
   ],
+  // 6
   [
     "################",
     "#..............#",
@@ -187,6 +256,7 @@ const LEVELS = [
     "#P.Q.C.o.e.D..G#",
     "################"
   ],
+  // 7
   [
     "################",
     "#..............#",
@@ -201,6 +271,7 @@ const LEVELS = [
     "#P.Q....o.^^e.G#",
     "################"
   ],
+  // 8
   [
     "################",
     "#..............#",
@@ -215,6 +286,7 @@ const LEVELS = [
     "#P.Q.C.o.e.D..G#",
     "################"
   ],
+  // 9
   [
     "################",
     "#..............#",
@@ -229,6 +301,7 @@ const LEVELS = [
     "#P.Q.C.o.e^^D.G#",
     "################"
   ],
+  // 10
   [
     "################",
     "#..............#",
@@ -242,11 +315,162 @@ const LEVELS = [
     "#.........e..D.#",
     "#P.Q.C..o.e^^DG#",
     "################"
+  ],
+  // 11
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#P.Q.......M..G#",
+    "################"
+  ],
+  // 12
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#....._....D...#",
+    "#....###...D...#",
+    "#..........D...#",
+    "#P.Q.M.^^..D..G#",
+    "################"
+  ],
+  // 13 — Конвейеры
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#P.Q..>>..<<..G#",
+    "################"
+  ],
+  // 14 — Батут к высокой кнопке
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#....._........#",
+    "#....###....D..#",
+    "#...........D..#",
+    "#...........D..#",
+    "#...........D..#",
+    "#P.Q...T....D.G#",
+    "################"
+  ],
+  // 15 — Конвейер и ящик
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#P.Q.C>>>o..e.G#",
+    "################"
+  ],
+  // 16 — Батут через шипы
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#P.Q..T..^^^..G#",
+    "################"
+  ],
+  // 17 — Моб и батут
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#P.Q.T.^^.M...G#",
+    "################"
+  ],
+  // 18 — Конвейер + ящик + шипы + дверь
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#P.Q..C>>o^^e.G#",
+    "################"
+  ],
+  // 19 — Батут + кнопка + двери
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#....._........#",
+    "#....###...D...#",
+    "#..........D...#",
+    "#..........D...#",
+    "#..........D...#",
+    "#..............#",
+    "#P.Q.Co.T.eD..G#",
+    "################"
+  ],
+  // 20 — Финал: всё сразу
+  [
+    "################",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#....M._.......#",
+    "#....###....D..#",
+    "#...........D..#",
+    "#...........D..#",
+    "#...........D..#",
+    "#..............#",
+    "#P.Q.C>>oT^eD.G#",
+    "################"
   ]
 ];
 
 let mode = 'menu';
-let grid = [], players = [], crates = [], platePressed = false, tempPlatePressed = false;
+let grid = [], players = [], crates = [], mobs = [];
+let platePressed = false, tempPlatePressed = false;
 let won = false, winTimer = 0, message = '', hurtFlash = 0;
 let level = 0;
 const keys = {};
@@ -275,6 +499,7 @@ function showScreen(id) {
   document.getElementById('waiting').style.display = id === 'waiting' ? 'flex' : 'none';
   document.getElementById('connecting').style.display = id === 'connecting' ? 'flex' : 'none';
   document.getElementById('game-ui').style.display = id === 'game-ui' ? 'block' : 'none';
+  if (id !== 'game-ui') document.getElementById('levelModal').style.display = 'none';
 }
 
 function setStatus(text, color) {
@@ -352,15 +577,23 @@ function makePlayer(col, row, color) {
   const x = col*TILE + (TILE-PW)/2;
   const y = row*TILE + (TILE-PH);
   return { x, y, w: PW, h: PH, vx: 0, vy: 0, onGround: false,
-           color, prevY: 0, touchedGoal: false, spawnX: x, spawnY: y };
+           color, prevY: 0, touchedGoal: false, spawnX: x, spawnY: y, isPlayer: true };
 }
 
 function makeCrate(col, row) {
-  return { x: col*TILE, y: row*TILE, w: TILE, h: TILE, vx: 0, vy: 0, prevY: 0, onGround: false };
+  return { x: col*TILE, y: row*TILE, w: TILE, h: TILE, vx: 0, vy: 0, prevY: 0, onGround: false, isCrate: true };
+}
+
+function makeMob(col, row) {
+  return {
+    x: col*TILE + (TILE - MOB_W)/2,
+    y: row*TILE + (TILE - MOB_H),
+    w: MOB_W, h: MOB_H, dir: -1
+  };
 }
 
 function loadLevel(i) {
-  level = i; grid = []; players = []; crates = [];
+  level = i; grid = []; players = []; crates = []; mobs = [];
   platePressed = false; tempPlatePressed = false;
   won = false; winTimer = 0; message = ''; hurtFlash = 0;
   const L = LEVELS[i];
@@ -371,8 +604,41 @@ function loadLevel(i) {
       if (ch === 'P') { players[0] = makePlayer(c, r, '#4ea8ff'); grid[r][c] = '.'; }
       else if (ch === 'Q') { players[1] = makePlayer(c, r, '#ff9d4e'); grid[r][c] = '.'; }
       else if (ch === 'C') { crates.push(makeCrate(c, r)); grid[r][c] = '.'; }
+      else if (ch === 'M') { mobs.push(makeMob(c, r)); grid[r][c] = '.'; }
       else grid[r][c] = ch;
     }
+  }
+  updateLevelUI();
+}
+
+function updateLevelUI() {
+  const btn = document.getElementById('lvBtn');
+  if (btn) btn.textContent = (level + 1) + ' / ' + LEVELS.length;
+  document.querySelectorAll('#levelGrid button').forEach(function(b, idx) {
+    b.classList.toggle('cur', idx === level);
+  });
+}
+
+function buildLevelModal() {
+  const gridEl = document.getElementById('levelGrid');
+  gridEl.innerHTML = '';
+  for (let i = 0; i < LEVELS.length; i++) {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    b.addEventListener('click', function() {
+      requestLevel(i);
+      document.getElementById('levelModal').style.display = 'none';
+    });
+    gridEl.appendChild(b);
+  }
+}
+
+function requestLevel(lv) {
+  lv = Math.max(0, Math.min(LEVELS.length - 1, lv));
+  if (mode === 'client') {
+    mqttPublish(clientTopicUrl, { t: 'lv', lv: lv });
+  } else if (mode === 'host' || mode === 'local') {
+    loadLevel(lv);
   }
 }
 
@@ -382,6 +648,7 @@ function isSolid(c, r) {
   if (t === '#') return true;
   if (t === 'D' && !platePressed) return true;
   if (t === 'e' && !tempPlatePressed) return true;
+  if (t === '>' || t === '<' || t === 'T') return true;
   return false;
 }
 
@@ -406,9 +673,21 @@ function resolveY(p) {
   const b = Math.floor((p.y + p.h - 1) / TILE);
   for (let r = t; r <= b; r++) for (let c = l; c <= rr; c++) {
     if (isSolid(c, r)) {
-      if (p.vy > 0) { p.y = r*TILE - p.h; p.onGround = true; }
-      else if (p.vy < 0) { p.y = (r+1)*TILE; }
-      p.vy = 0; return;
+      const tile = grid[r] ? grid[r][c] : '#';
+      if (p.vy > 0) {
+        p.y = r*TILE - p.h;
+        if (tile === 'T' && p.isPlayer) {
+          p.vy = BOUNCE_VY;
+          p.onGround = false;
+        } else {
+          p.onGround = true;
+          p.vy = 0;
+        }
+      } else if (p.vy < 0) {
+        p.y = (r+1)*TILE;
+        p.vy = 0;
+      }
+      return;
     } else if (grid[r] && grid[r][c] === '=') {
       if (p.vy > 0 && p.prevY + p.h <= r*TILE + 4) {
         p.y = r*TILE - p.h; p.onGround = true; p.vy = 0; return;
@@ -481,6 +760,66 @@ function tryMoveCrate(cr, dx, pusher) {
   return true;
 }
 
+function conveyorMoveCrate(cr, dx) {
+  const nx = cr.x + dx;
+  const l = Math.floor(nx / TILE), rr = Math.floor((nx + cr.w - 1) / TILE);
+  const t = Math.floor(cr.y / TILE), b = Math.floor((cr.y + cr.h - 1) / TILE);
+  for (let r = t; r <= b; r++) for (let c = l; c <= rr; c++) {
+    if (isSolid(c, r)) return;
+  }
+  for (const other of crates) {
+    if (other === cr) continue;
+    if (nx < other.x + other.w && nx + cr.w > other.x &&
+        cr.y < other.y + other.h && cr.y + cr.h > other.y) return;
+  }
+  for (const p of players) {
+    if (!p) continue;
+    if (nx < p.x + p.w && nx + cr.w > p.x &&
+        cr.y < p.y + p.h && cr.y + cr.h > p.y) return;
+  }
+  cr.x = nx;
+}
+
+function updateMobs() {
+  for (const m of mobs) {
+    const nx = m.x + m.dir * MOB_SPEED;
+    let blocked = false;
+
+    const frontX = m.dir > 0 ? nx + m.w - 1 : nx;
+    const fc = Math.floor(frontX / TILE);
+    const t = Math.floor(m.y / TILE);
+    const b = Math.floor((m.y + m.h - 1) / TILE);
+    for (let r = t; r <= b; r++) {
+      if (isSolid(fc, r)) blocked = true;
+    }
+
+    if (!blocked) {
+      for (const cr of crates) {
+        if (frontX >= cr.x && frontX <= cr.x + cr.w &&
+            m.y + m.h > cr.y && m.y < cr.y + cr.h) { blocked = true; break; }
+      }
+    }
+
+    if (!blocked) {
+      const footX = m.dir > 0 ? nx + m.w - 2 : nx + 2;
+      const footC = Math.floor(footX / TILE);
+      const footR = Math.floor((m.y + m.h) / TILE);
+      let hasGround = isSolid(footC, footR);
+      if (!hasGround && grid[footR] && grid[footR][footC] === '=') hasGround = true;
+      if (!hasGround) {
+        for (const cr of crates) {
+          if (footX >= cr.x && footX <= cr.x + cr.w &&
+              Math.abs((m.y + m.h) - cr.y) < 10) { hasGround = true; break; }
+        }
+      }
+      if (!hasGround) blocked = true;
+    }
+
+    if (blocked) m.dir = -m.dir;
+    else m.x = nx;
+  }
+}
+
 function checkStack(a, b) {
   if (a.vy >= 0 &&
       a.x + a.w > b.x && a.x < b.x + b.w &&
@@ -500,6 +839,19 @@ function checkSpikes(p) {
   const b = Math.floor((p.y + p.h - 1) / TILE);
   for (let r = t; r <= b; r++) for (let c = l; c <= rr; c++) {
     if (grid[r] && grid[r][c] === '^') {
+      p.x = p.spawnX; p.y = p.spawnY;
+      p.vx = 0; p.vy = 0;
+      p.touchedGoal = false;
+      hurtFlash = 60;
+      return true;
+    }
+  }
+  return false;
+}
+
+function checkMobHit(p) {
+  for (const m of mobs) {
+    if (overlap(p.x, p.y, p.w, p.h, m.x, m.y, m.w, m.h)) {
       p.x = p.spawnX; p.y = p.spawnY;
       p.vx = 0; p.vy = 0;
       p.touchedGoal = false;
@@ -550,6 +902,8 @@ function update() {
     return;
   }
 
+  updateMobs();
+
   for (const cr of crates) {
     cr.prevY = cr.y;
     cr.vy += GRAVITY;
@@ -557,6 +911,12 @@ function update() {
     cr.y += cr.vy;
     cr.onGround = false;
     resolveCrateY(cr);
+    if (cr.onGround) {
+      const fc = Math.floor((cr.x + cr.w/2) / TILE);
+      const fr = Math.floor((cr.y + cr.h + 2) / TILE);
+      if (grid[fr] && grid[fr][fc] === '>') conveyorMoveCrate(cr, 1.5);
+      else if (grid[fr] && grid[fr][fc] === '<') conveyorMoveCrate(cr, -1.5);
+    }
   }
 
   for (let i = 0; i < 2; i++) {
@@ -593,6 +953,16 @@ function update() {
       }
     }
 
+    if (p.onGround) {
+      const fc = Math.floor((p.x + p.w/2) / TILE);
+      const fr = Math.floor((p.y + p.h + 2) / TILE);
+      if (grid[fr] && grid[fr][fc] === '>') {
+        p.x += 1.8; resolveX(p);
+      } else if (grid[fr] && grid[fr][fc] === '<') {
+        p.x -= 1.8; resolveX(p);
+      }
+    }
+
     if (p.x < 0) p.x = 0;
     if (p.x + p.w > COLS*TILE) p.x = COLS*TILE - p.w;
   }
@@ -602,7 +972,12 @@ function update() {
     checkStack(players[1], players[0]);
   }
 
-  for (let i = 0; i < 2; i++) { if (players[i]) checkSpikes(players[i]); }
+  if (hurtFlash === 0) {
+    for (let i = 0; i < 2; i++) {
+      if (!players[i]) continue;
+      if (!checkSpikes(players[i])) checkMobHit(players[i]);
+    }
+  }
 
   checkPlates();
 
@@ -618,7 +993,7 @@ function update() {
   if (players[0] && players[1] && players[0].touchedGoal && players[1].touchedGoal) {
     won = true; winTimer = 90;
     message = (level === LEVELS.length - 1)
-      ? '🎉 Победа! Все 10 уровней пройдены!'
+      ? '🎉 Победа! Все 20 уровней пройдены!'
       : 'Уровень пройден!';
   }
 }
@@ -656,6 +1031,43 @@ function drawPlayer(p) {
     ctx.fillStyle = 'rgba(125,255,158,0.4)';
     roundRect(p.x-4, p.y-4, p.w+8, p.h+8, 12); ctx.fill();
   }
+}
+
+function drawMob(m) {
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(m.x+m.w/2, m.y+m.h+2, m.w/2, 3, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ff4d6d';
+  roundRect(m.x, m.y, m.w, m.h, 10); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  roundRect(m.x+3, m.y+3, m.w-6, m.h*0.4, 7); ctx.fill();
+
+  const eyeY = m.y + m.h*0.42;
+  const e1 = m.x + m.w*0.32, e2 = m.x + m.w*0.68;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(e1, eyeY, 5.5, 0, Math.PI*2);
+  ctx.arc(e2, eyeY, 5.5, 0, Math.PI*2);
+  ctx.fill();
+  const dx = m.dir * 1.5;
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.arc(e1+dx, eyeY, 2.5, 0, Math.PI*2);
+  ctx.arc(e2+dx, eyeY, 2.5, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.strokeStyle = '#7a1028';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(e1-6, eyeY-8); ctx.lineTo(e1+5, eyeY-5);
+  ctx.moveTo(e2+6, eyeY-8); ctx.lineTo(e2-5, eyeY-5);
+  ctx.stroke();
+
+  ctx.fillStyle = '#7a1028';
+  ctx.fillRect(m.x+6, m.y+m.h-4, 10, 4);
+  ctx.fillRect(m.x+m.w-16, m.y+m.h-4, 10, 4);
 }
 
 function drawCrate(cr) {
@@ -758,10 +1170,39 @@ function render() {
       ctx.fillRect(x, y, TILE, 10);
       ctx.fillStyle = '#6aa8d8';
       ctx.fillRect(x, y, TILE, 4);
+    } else if (t === '>' || t === '<') {
+      ctx.fillStyle = '#33334d';
+      ctx.fillRect(x, y + TILE - 16, TILE, 16);
+      ctx.fillStyle = '#ffdd57';
+      const dir = t === '>' ? 1 : -1;
+      for (let k = 0; k < 3; k++) {
+        const cx = x + TILE/2 + (k - 1) * 13 * dir;
+        const cy = y + TILE - 8;
+        ctx.beginPath();
+        if (t === '>') {
+          ctx.moveTo(cx - 4, cy - 5);
+          ctx.lineTo(cx + 4, cy);
+          ctx.lineTo(cx - 4, cy + 5);
+        } else {
+          ctx.moveTo(cx + 4, cy - 5);
+          ctx.lineTo(cx - 4, cy);
+          ctx.lineTo(cx + 4, cy + 5);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (t === 'T') {
+      ctx.fillStyle = '#2e7a4a';
+      ctx.fillRect(x + 4, y + TILE - 14, TILE - 8, 14);
+      ctx.fillStyle = '#55ff9a';
+      ctx.fillRect(x + 8, y + TILE - 22, TILE - 16, 8);
+      ctx.fillStyle = '#2e7a4a';
+      ctx.fillRect(x + 14, y + TILE - 26, TILE - 28, 4);
     }
   }
 
   for (const cr of crates) drawCrate(cr);
+  for (const m of mobs) drawMob(m);
   for (const p of players) if (p) drawPlayer(p);
 
   if (hurtFlash > 0) {
@@ -879,6 +1320,10 @@ function handleHostMessage(msg) {
     setTimeout(function() { startGame('host'); }, 700);
   } else if (msg.t === 'i') {
     onClientData(msg);
+  } else if (msg.t === 'lv') {
+    if (typeof msg.lv === 'number' && msg.lv >= 0 && msg.lv < LEVELS.length) {
+      loadLevel(msg.lv);
+    }
   }
 }
 
@@ -988,6 +1433,13 @@ function onHostData(d) {
       }
       crates.length = d.c.length;
     }
+    if (d.mb) {
+      for (var j = 0; j < d.mb.length; j++) {
+        if (!mobs[j]) mobs[j] = { x: d.mb[j][0], y: d.mb[j][1], w: MOB_W, h: MOB_H, dir: d.mb[j][2] };
+        else { mobs[j].x = d.mb[j][0]; mobs[j].y = d.mb[j][1]; mobs[j].dir = d.mb[j][2]; }
+      }
+      mobs.length = d.mb.length;
+    }
     platePressed = d.pp;
     tempPlatePressed = !!d.tp;
     won = d.w;
@@ -1006,6 +1458,7 @@ function broadcastState() {
     t: 's',
     p: players.map(function(p) { return p ? [Math.round(p.x), Math.round(p.y), p.touchedGoal] : null; }),
     c: crates.map(function(cr) { return [Math.round(cr.x), Math.round(cr.y)]; }),
+    mb: mobs.map(function(m) { return [Math.round(m.x), Math.round(m.y), m.dir]; }),
     pp: platePressed,
     tp: tempPlatePressed,
     w: won, lv: level, m: message, hf: hurtFlash
@@ -1028,8 +1481,8 @@ function sendInput() {
 
 function startGame(m) {
   mode = m;
-  level = 0;
   buildControls();
+  buildLevelModal();
   showScreen('game-ui');
   loadLevel(0);
   document.getElementById('hint').textContent = m === 'local'
@@ -1082,6 +1535,23 @@ document.getElementById('restartBtn').addEventListener('click', function() {
   if (mode === 'local' || mode === 'host') loadLevel(level);
 });
 document.getElementById('exitBtn').addEventListener('click', returnToMenu);
+
+// Level bar controls
+document.getElementById('prevLvBtn').addEventListener('click', function() {
+  if (mode === 'menu') return;
+  requestLevel(level - 1);
+});
+document.getElementById('nextLvBtn').addEventListener('click', function() {
+  if (mode === 'menu') return;
+  requestLevel(level + 1);
+});
+document.getElementById('lvBtn').addEventListener('click', function() {
+  if (mode === 'menu') return;
+  document.getElementById('levelModal').style.display = 'flex';
+});
+document.getElementById('closeModalBtn').addEventListener('click', function() {
+  document.getElementById('levelModal').style.display = 'none';
+});
 </script>
 </body>
 </html>
