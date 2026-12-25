@@ -122,7 +122,7 @@ const MQTT_BROKERS = [
   'wss://broker.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt'
 ];
-const TOPIC_BASE = 'duoquest/v5/';
+const TOPIC_BASE = 'duoquest/v6/';
 const SEND_INTERVAL = 30;
 
 const TILE = 50, COLS = 16, ROWS = 12;
@@ -324,10 +324,10 @@ const LEVELS = [
     "#..............#",
     "#..............#",
     "#..............#",
-    "#P.Q..>>..<<..G#",
-    "################"
+    "#P.Q..........G#",
+    "#####>>##<<#####"
   ],
-  // 14 — Батут сдвинут правее, чтобы не быть под платформой
+  // 14
   [
     "################",
     "#..............#",
@@ -342,7 +342,7 @@ const LEVELS = [
     "#P.Q....T...D.G#",
     "################"
   ],
-  // 15 — Конвейер и ящик
+  // 15 — Конвейер и ящик (конвейер в полу)
   [
     "################",
     "#..............#",
@@ -354,10 +354,10 @@ const LEVELS = [
     "#..............#",
     "#..............#",
     "#..............#",
-    "#P.Q.C>>>o..e.G#",
-    "################"
+    "#P.Q.C...o..e.G#",
+    "######>>>#######"
   ],
-  // 16 — Батут сдвинут вправо на 1 блок
+  // 16 — Батут, теперь 2 шипа
   [
     "################",
     "#..............#",
@@ -369,10 +369,10 @@ const LEVELS = [
     "#..............#",
     "#..............#",
     "#..............#",
-    "#P.Q...T.^^^..G#",
+    "#P.Q...T.^^...G#",
     "################"
   ],
-  // 17 — Моб и батут
+  // 17
   [
     "################",
     "#..............#",
@@ -387,7 +387,7 @@ const LEVELS = [
     "#P.Q.T.^^.M...G#",
     "################"
   ],
-  // 18 — Конвейер + ящик + шипы + дверь
+  // 18 — Конвейер в полу + ящик + шипы + дверь
   [
     "################",
     "#..............#",
@@ -399,10 +399,10 @@ const LEVELS = [
     "#..............#",
     "#..............#",
     "#..............#",
-    "#P.Q..C>>o^^e.G#",
-    "################"
+    "#P.Q..C.o^^e..G#",
+    "#######>>#######"
   ],
-  // 19 — Батут + кнопка + двери
+  // 19
   [
     "################",
     "#..............#",
@@ -417,7 +417,7 @@ const LEVELS = [
     "#P.Q.Co.T.eD..G#",
     "################"
   ],
-  // 20 — Финал
+  // 20 — Финал (конвейер в полу)
   [
     "################",
     "#..............#",
@@ -429,8 +429,8 @@ const LEVELS = [
     "#...........D..#",
     "#...........D..#",
     "#..............#",
-    "#P.Q.C>>oT^eD.G#",
-    "################"
+    "#P.Q.C.oT^eD..G#",
+    "######>>########"
   ]
 ];
 
@@ -612,6 +612,7 @@ function isSolid(c, r) {
   if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return true;
   const t = grid[r] ? grid[r][c] : '#';
   if (t === '#') return true;
+  if (t === '>' || t === '<') return true;
   if (t === 'D' && !platePressed) return true;
   if (t === 'e' && !tempPlatePressed) return true;
   return false;
@@ -866,9 +867,10 @@ function update() {
     resolveCrateY(cr);
     if (cr.onGround) {
       const fc = Math.floor((cr.x + cr.w/2) / TILE);
-      const fr = Math.floor((cr.y + cr.h - 2) / TILE);
-      if (grid[fr] && grid[fr][fc] === '>') conveyorMoveCrate(cr, 2.5);
-      else if (grid[fr] && grid[fr][fc] === '<') conveyorMoveCrate(cr, -2.5);
+      const fr = Math.floor((cr.y + cr.h + 1) / TILE);
+      const tile = grid[fr] ? grid[fr][fc] : '.';
+      if (tile === '>') conveyorMoveCrate(cr, 2.5);
+      else if (tile === '<') conveyorMoveCrate(cr, -2.5);
     }
   }
 
@@ -908,24 +910,28 @@ function update() {
 
     if (p.onGround) {
       const fc = Math.floor((p.x + p.w/2) / TILE);
-      const fr = Math.floor((p.y + p.h - 2) / TILE);
-      const tile = grid[fr] ? grid[fr][fc] : '.';
-      if (tile === 'T') {
+      const frT = Math.floor((p.y + p.h - 2) / TILE);
+      const tileT = grid[frT] ? grid[frT][fc] : '.';
+      if (tileT === 'T') {
         p.vy = BOUNCE_VY;
         p.onGround = false;
-      } else if (tile === '>' || tile === '<') {
-        const dir = tile === '>' ? 1 : -1;
-        const dx = dir * 4.5;
-        const nx = p.x + dx;
-        let blocked = false;
-        for (const cr of crates) {
-          if (nx < cr.x + cr.w && nx + p.w > cr.x &&
-              p.y < cr.y + cr.h && p.y + p.h > cr.y) {
-            if (!tryMoveCrate(cr, dx, p)) blocked = true;
-            break;
+      } else {
+        const frC = Math.floor((p.y + p.h + 1) / TILE);
+        const tileC = grid[frC] ? grid[frC][fc] : '.';
+        if (tileC === '>' || tileC === '<') {
+          const dir = tileC === '>' ? 1 : -1;
+          const dx = dir * 4.5;
+          const nx = p.x + dx;
+          let blocked = false;
+          for (const cr of crates) {
+            if (nx < cr.x + cr.w && nx + p.w > cr.x &&
+                p.y < cr.y + cr.h && p.y + p.h > cr.y) {
+              if (!tryMoveCrate(cr, dx, p)) blocked = true;
+              break;
+            }
           }
+          if (!blocked) { p.x = nx; resolveX(p); }
         }
-        if (!blocked) { p.x = nx; resolveX(p); }
       }
     }
 
@@ -1137,16 +1143,20 @@ function render() {
       ctx.fillStyle = '#6aa8d8';
       ctx.fillRect(x, y, TILE, 4);
     } else if (t === '>' || t === '<') {
-      // Встроенная в пол лента конвейера
+      // Конвейер как часть пола
+      ctx.fillStyle = '#2a2a4a';
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.fillStyle = '#3a3a5c';
+      ctx.fillRect(x, y, TILE, 4);
       ctx.fillStyle = '#1c1c30';
-      ctx.fillRect(x, y + TILE - 10, TILE, 10);
-      ctx.fillStyle = '#44446a';
-      ctx.fillRect(x, y + TILE - 10, TILE, 2);
+      ctx.fillRect(x, y + 6, TILE, 12);
+      ctx.fillStyle = '#55557a';
+      ctx.fillRect(x, y + 6, TILE, 2);
       ctx.fillStyle = '#ffdd57';
       for (let k = 0; k < 3; k++) {
         const dir = t === '>' ? 1 : -1;
         const cx = x + TILE/2 + (k - 1) * 12 * dir;
-        const cy = y + TILE - 4;
+        const cy = y + 12;
         ctx.beginPath();
         if (t === '>') {
           ctx.moveTo(cx - 3, cy - 4);
@@ -1161,7 +1171,6 @@ function render() {
         ctx.fill();
       }
     } else if (t === 'T') {
-      // Встроенный в пол батут
       ctx.fillStyle = '#1f4a32';
       ctx.fillRect(x + 2, y + TILE - 8, TILE - 4, 8);
       ctx.fillStyle = '#55ff9a';
