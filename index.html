@@ -120,7 +120,7 @@
 <button id="soundBtn" aria-label="Звук">🔊</button>
 <script>
 const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
-const TOPIC_BASE = 'duoquest/v14/';
+const TOPIC_BASE = 'duoquest/v15/';
 const SEND_INTERVAL = 30;
 const TILE = 50, COLS = 16, ROWS = 12;
 const GRAVITY = 0.3125, JUMP = -10.625, MAX_FALL = 14, SPEED = 3;
@@ -135,7 +135,6 @@ const CHAPTERS = [
     theme: 'cave',
     levels: [
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#....._.....D..#","#....###....D..#","#...........D..#","#P.Q........D.G#","################"],
-      // 2 — исправлен: дверь e в 4 тайла
       ["################","#..............#","#..............#","#..............#","#..............#","#....L.........#","#..............#","#..........e...#","#..........e...#","#..........e...#","#P.Q.C..o.^e..G#","################"],
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#.._...........#","#.###......D...#","#..........D...#","#P.Q..^....D..G#","################"],
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#....._....D...#","#....###...D...#","#..........D...#","#P.Q..^^C.MD..G#","################"],
@@ -156,7 +155,6 @@ const CHAPTERS = [
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#....._.....D..#","#....###....D..#","#...........D..#","#...........D..#","#P.Q.C......D.G#","#####>>#########"],
       ["################","#..............#","#..............#","#..............#","#......_....D..#","#.....###...D..#","#...........D..#","#...........D..#","#...........D..#","#...........D..#","#P.QT.M.^^..D.G#","################"],
       ["################","#..............#","#..............#","#..............#","#..............#","#...........D..#","#...........D..#","#....M._....D..#","#...####....D..#","#...........D..#","#P.Q.C.===..D.G#","####>>##########"],
-      // 22 — исправлен: дверь e в 4 тайла, батут убран
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#...........e..#","#...........e..#","#...........e..#","#P.Q.C...^^o.eG#","################"],
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#....._........#","#....###....D..#","#...........D..#","#...........D..#","#P.Q.M...M..D.G#","################"],
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#....._........#","#....###....D..#","#...........D..#","#...........D..#","#P.Q.C.M.^..D.G#","####>>##########"],
@@ -191,63 +189,38 @@ const CHAPTERS = [
       ["################","#..............#","#..............#","#..............#","#....L....L....#","#..............#","#......M.......#","#....===..===..#","#..............#","#..............#","#P.Q...M..^^..G#","####........####"],
       ["################","#..............#","#..............#","#..............#","#....L.........#","#..............#","#.....UU.......#","#.....UU.......#","#....===..===..#","#..............#","#P.Q.UU...W...G#","####........####"],
       ["################","#..............#","#..............#","#....L.........#","#..............#","#.....UU.......#","#.....UU.......#","#....===..===..#","#..............#","#..............#","#P.QT.UU.W.^^.G#","####........####"],
-      ["################","#..............#","#..............#","#....S.........#","#..............#","#...===..===...#","#..............#","#..............#","#...===..===...#","#..............#","#P.Q....XXX...G#","####........####"]
+      ["################","#..............#","#..............#","#....S.........#","#..............#","#...===..===...#","#..........X...#","#..........X...#","#...===....X...#","#..........X...#","#P.Q.......X..G#","################"]
     ]
   },
   {
     title: 'Глава 3 · Ледяное королевство',
     theme: 'ice',
     levels: [
-      // 51 — знакомство со льдом
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#....~~~~......#","#....~~~~......#","#P.Q.~~~~.....G#","################"],
-      // 52 — сосульки
       ["################","#..............#","#..............#","#....I...I.....#","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#P.Q..~~~....G.#","################"],
-      // 53 — ломающаяся платформа
-      ["################","#..............#","#..............#","#..............#","#..............#","#....---.......#","#..............#","#..............#","#..............#","#..............#","#P.Q.........G.#","################"],
-      // 54 — лёд + сосульки
+      ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#....---.......#","#..............#","#..............#","#P.Q.........G.#","################"],
       ["################","#..............#","#..............#","#...I....I.....#","#..............#","#..............#","#..............#","#..............#","#....~~~~......#","#....~~~~......#","#P.Q.~~~~.....G#","################"],
-      // 55 — ломающаяся + лёд
-      ["################","#..............#","#..............#","#..............#","#..............#","#....---.......#","#..............#","#..............#","#....~~~~......#","#....~~~~......#","#P.Q.~~~~.....G#","################"],
-      // 56 — шипы + лёд
+      ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#....---.......#","#....~~~~......#","#....~~~~......#","#P.Q.~~~~.....G#","################"],
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#....~~~~......#","#....~~~~^^....#","#P.Q.~~~~.....G#","################"],
-      // 57 — моб + лёд
       ["################","#..............#","#..............#","#..............#","#..............#","#.......M......#","#..............#","#..............#","#....~~~~......#","#....~~~~......#","#P.Q.~~~~.....G#","################"],
-      // 58 — сосульки + ломающаяся
-      ["################","#..............#","#..............#","#...I....I.....#","#..............#","#....---.......#","#..............#","#..............#","#..............#","#..............#","#P.Q.........G.#","################"],
-      // 59 — лёд + моб + шипы
+      ["################","#..............#","#..............#","#...I....I.....#","#..............#","#..............#","#..............#","#....---.......#","#..............#","#..............#","#P.Q.........G.#","################"],
       ["################","#..............#","#..............#","#..............#","#..............#","#......M.......#","#..............#","#..............#","#....~~~~......#","#....~~~~^^....#","#P.Q.~~~~.....G#","################"],
-      // 60 — лёд + сосульки + моб
       ["################","#..............#","#..............#","#...I....I.....#","#..............#","#......M.......#","#..............#","#..............#","#....~~~~......#","#....~~~~......#","#P.Q.~~~~.....G#","################"],
-      // 61 — заморозка (Z)
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#....ZZZZ......#","#..............#","#..............#","#P.Q..ZZZZ....G#","################"],
-      // 62 — лёд + заморозка
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#....ZZZZ......#","#..............#","#....~~~~......#","#....~~~~......#","#P.Q.~~~~.....G#","################"],
-      // 63 — заморозка + сосульки
       ["################","#..............#","#..............#","#...I....I.....#","#..............#","#..............#","#....ZZZZ......#","#..............#","#..............#","#..............#","#P.Q..ZZZZ....G#","################"],
-      // 64 — заморозка + ломающаяся
-      ["################","#..............#","#..............#","#..............#","#..............#","#....---.......#","#....ZZZZ......#","#..............#","#..............#","#..............#","#P.Q..ZZZZ....G#","################"],
-      // 65 — заморозка + моб
+      ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#....ZZZZ......#","#....---.......#","#..............#","#..............#","#P.Q..ZZZZ....G#","################"],
       ["################","#..............#","#..............#","#..............#","#..............#","#......M.......#","#....ZZZZ......#","#..............#","#..............#","#..............#","#P.Q..ZZZZ....G#","################"],
-      // 66 — ломающаяся + ветер (w/W)
-      ["################","#..............#","#..............#","#..............#","#..............#","#....---..---..#","#..............#","#..............#","#..............#","#..............#","#P.Q..W.......G#","################"],
-      // 67 — ветер + лёд
+      ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#....---..---..#","#..............#","#..............#","#P.Q..W.......G#","################"],
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#....~~~~......#","#....~~~~......#","#P.Q.w~~~.....G#","################"],
-      // 68 — ветер + сосульки
       ["################","#..............#","#..............#","#...I....I.....#","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#P.Q..W.......G#","################"],
-      // 69 — ветер + ломающаяся + моб
-      ["################","#..............#","#..............#","#..............#","#..............#","#....---..---..#","#......M.......#","#..............#","#..............#","#..............#","#P.Q..W.......G#","################"],
-      // 70 — всё вместе
-      ["################","#..............#","#..............#","#...I....I.....#","#..............#","#....---..---..#","#....ZZZZ......#","#..............#","#....~~~~......#","#....~~~~......#","#P.Q.w~~~.....G#","################"],
-      // 71 — лёд + ветер + сосульки
+      ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#......M.......#","#....---..---..#","#..............#","#..............#","#P.Q..W.......G#","################"],
+      ["################","#..............#","#..............#","#...I....I.....#","#..............#","#..............#","#....ZZZZ......#","#....---..---..#","#....~~~~......#","#....~~~~......#","#P.Q.w~~~.....G#","################"],
       ["################","#..............#","#..............#","#...I....I.....#","#..............#","#..............#","#..............#","#..............#","#....~~~~......#","#....~~~~......#","#P.Q.w~~~.....G#","################"],
-      // 72 — ломающаяся + заморозка + моб
-      ["################","#..............#","#..............#","#..............#","#..............#","#....---..---..#","#....ZZZZ......#","#......M.......#","#..............#","#..............#","#P.Q..ZZZZ....G#","################"],
-      // 73 — ветер + заморозка
+      ["################","#..............#","#..............#","#..............#","#..............#","#......M.......#","#....ZZZZ......#","#....---..---..#","#..............#","#..............#","#P.Q..ZZZZ....G#","################"],
       ["################","#..............#","#..............#","#..............#","#..............#","#..............#","#....ZZZZ......#","#..............#","#..............#","#..............#","#P.Q..WZZZ....G#","################"],
-      // 74 — всё вместе
-      ["################","#..............#","#..............#","#...I....I.....#","#..............#","#....---..---..#","#....ZZZZ......#","#......M.......#","#....~~~~......#","#....~~~~......#","#P.Q.w~~~.....G#","################"],
-      // 75 — БОСС ЛЕДЯНОЙ СТРАЖ
-      ["################","#..............#","#..............#","#....K.........#","#..............#","#..............#","#..............#","#..............#","#..............#","#..............#","#P.Q....XXX...G#","################"]
+      ["################","#..............#","#..............#","#...I....I.....#","#..............#","#......M.......#","#....ZZZZ......#","#....---..---..#","#....~~~~......#","#....~~~~......#","#P.Q.w~~~.....G#","################"],
+      ["################","#..............#","#..............#","#....K.........#","#..............#","#..............#","#..............#","#..............#","#...====.......#","#..............#","#P.Q....XXX...G#","################"]
     ]
   }
 ];
@@ -261,7 +234,6 @@ CHAPTERS.forEach((ch, ci) => {
   });
 });
 
-/* ===== ПРОГРЕСС ===== */
 const STORAGE_KEY = 'duoquest_progress_v2';
 let progress = { maxLevel: 0, completed: [] };
 function loadProgress() { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); if (p && typeof p.maxLevel === 'number' && Array.isArray(p.completed)) progress = p; } } catch (e) {} }
@@ -270,7 +242,6 @@ function markCompleted(lv) { if (progress.completed.indexOf(lv) === -1) progress
 function updateProgressInfo() { const el = document.getElementById('progress-info'); if (!el) return; const done = progress.completed.length; el.textContent = done > 0 ? '✓ Пройдено уровней: ' + done + ' / ' + ALL_LEVELS.length : ''; }
 loadProgress();
 
-/* ===== ЗВУК ===== */
 let audioCtx = null;
 let soundEnabled = true;
 function initAudio() { if (audioCtx) return; try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; } }
@@ -301,7 +272,6 @@ document.getElementById('soundBtn').addEventListener('click', function() {
 document.addEventListener('pointerdown', function() { initAudio(); }, { once: true });
 document.addEventListener('keydown', function() { initAudio(); }, { once: true });
 
-/* ===== ЧАСТИЦЫ ===== */
 let particles = [];
 function spawnParticles(x, y, color, count, speed) {
   for (let i = 0; i < count; i++) {
@@ -326,10 +296,10 @@ function drawParticles() {
   ctx.globalAlpha = 1;
 }
 
-/* ===== СОСТОЯНИЕ ===== */
 let mode = 'menu';
 let grid = [], players = [], crates = [], mobs = [], flyers = [], projectiles = [];
 let platePressed = false, tempPlatePressed = false;
+let crumbling = {};
 let won = false, winTimer = 0, message = '', messageTimer = 0, hurtFlash = 0;
 let level = 0;
 let bossHp = 3, bossAlive = false, bossShootTimer = 0;
@@ -346,7 +316,6 @@ let connectAttemptId = 0, lastSendTime = 0, lastInputSendTime = 0, gameLoopRunni
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
-/* ===== ИНТЕРПОЛЯЦИЯ КЛИЕНТА ===== */
 let interp = { players: [], crates: [], mobs: [], flyers: [], projectiles: [] };
 function captureInterp() {
   interp.players = players.map(p => p ? { x: p.x, y: p.y, touchedGoal: p.touchedGoal } : null);
@@ -393,7 +362,6 @@ function applyInterp(d, alpha) {
   }
 }
 
-/* ===== УТИЛИТЫ ===== */
 function genCode() { const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = ''; for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)]; return code; }
 function showScreen(id) { document.getElementById('menu').style.display = id === 'menu' ? 'flex' : 'none'; document.getElementById('waiting').style.display = id === 'waiting' ? 'flex' : 'none'; document.getElementById('connecting').style.display = id === 'connecting' ? 'flex' : 'none'; document.getElementById('game-ui').style.display = id === 'game-ui' ? 'block' : 'none'; if (id !== 'game-ui') document.getElementById('levelModal').style.display = 'none'; if (id === 'menu') updateProgressInfo(); }
 function setStatus(text, color) { const el = document.getElementById('status'); el.textContent = text || ''; el.style.color = color || '#ff6b6b'; }
@@ -402,7 +370,7 @@ function setMessage(text, frames) { message = text || ''; messageTimer = frames 
 function loadMqtt(cb) { if (typeof mqtt !== 'undefined') { cb(); return; } const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'; s.onload = function() { cb(); }; s.onerror = function() { alert('Не удалось загрузить сетевую библиотеку. Проверь интернет.'); returnToMenu(); }; document.head.appendChild(s); }
 function mqttConnect(cb) { if (typeof mqtt === 'undefined') { cb(new Error('MQTT library not loaded')); return; } let idx = 0; function tryNext() { if (idx >= MQTT_BROKERS.length) { cb(new Error('Все серверы недоступны')); return; } const url = MQTT_BROKERS[idx++]; let client; try { client = mqtt.connect(url, { clientId: 'dq-' + Math.random().toString(36).substr(2, 14), clean: true, connectTimeout: 8000, reconnectPeriod: 0, keepalive: 30 }); } catch (e) { tryNext(); return; } let done = false; const timer = setTimeout(() => { if (done) return; done = true; try { client.end(true); } catch(_){} tryNext(); }, 9000); client.on('connect', () => { if (done) return; done = true; clearTimeout(timer); cb(null, client); }); client.on('error', () => { if (done) return; done = true; clearTimeout(timer); try { client.end(true); } catch(_){} tryNext(); }); } tryNext(); }
 function mqttPublish(topic, obj) { if (!mqttClient || !mqttClient.connected) return false; try { mqttClient.publish(topic, JSON.stringify(obj), { qos: 0 }); return true; } catch (e) { return false; } }
-function makePlayer(col, row, color) { const x = col*TILE + (TILE-PW)/2, y = row*TILE + (TILE-PH); return { x, y, w: PW, h: PH, vx: 0, vy: 0, onGround: false, color, prevY: y, touchedGoal: false, spawnX: x, spawnY: y, isPlayer: true, anim: 0, squash: 0, facing: 1, iceVx: 0, frozen: 0 }; }
+function makePlayer(col, row, color) { const x = col*TILE + (TILE-PW)/2, y = row*TILE + (TILE-PH); return { x, y, w: PW, h: PH, vx: 0, vy: 0, onGround: false, color, prevY: y, touchedGoal: false, spawnX: x, spawnY: y, isPlayer: true, anim: 0, squash: 0, facing: 1, iceVx: 0, frozen: 0, hurtTimer: 0 }; }
 function makeCrate(col, row) { return { x: col*TILE, y: row*TILE, w: TILE, h: TILE, vx: 0, vy: 0, prevY: row*TILE, onGround: false, isCrate: true }; }
 function makeMob(col, row) { return { x: col*TILE + (TILE - MOB_W)/2, y: row*TILE + (TILE - MOB_H), w: MOB_W, h: MOB_H, dir: -1 }; }
 function makeFlyer(col, row) { return { x: col*TILE + (TILE - FLY_W)/2, y: row*TILE + (TILE - FLY_H)/2, w: FLY_W, h: FLY_H, dir: -1 }; }
@@ -415,6 +383,7 @@ function detectBossLevel(L) {
 
 function loadLevel(i) {
   level = i; grid = []; players = []; crates = []; mobs = []; flyers = []; projectiles = []; hitButtons = []; particles = [];
+  crumbling = {};
   platePressed = false; tempPlatePressed = false; won = false; winTimer = 0; setMessage('', 0); hurtFlash = 0;
   bossHp = 3; bossAlive = detectBossLevel(ALL_LEVELS[i]); bossShootTimer = 0;
   skyBoss = null; iceBoss = null;
@@ -431,7 +400,7 @@ function loadLevel(i) {
       else if (ch === 'M') { mobs.push(makeMob(c, r)); grid[r][c] = '.'; }
       else if (ch === 'F') { flyers.push(makeFlyer(c, r)); grid[r][c] = '.'; }
       else if (ch === 'S') {
-        skyBoss = { x: c*TILE, y: r*TILE, w: TILE*3, h: TILE*2, hp: 3, maxHp: 3, state: 'idle', timer: 0, laserCol: -1, laserWarn: 0, laserActive: 0, windDir: 0, windTimer: 0, coreOpen: false, coreTimer: 0, hitCooldown: 0 };
+        skyBoss = { x: c*TILE, y: r*TILE, w: TILE*3, h: TILE*2, hp: 3, maxHp: 3, state: 'idle', timer: 0, laserCol: -1, laserWarn: 0, laserActive: 0, windDir: 0, windTimer: 0, coreOpen: false, coreTimer: 0, hitCooldown: 0, attackCount: 0 };
         grid[r][c] = '.';
       }
       else if (ch === 'K') {
@@ -462,8 +431,16 @@ function updateMobs() { for (const m of mobs) { const nx = m.x + m.dir * MOB_SPE
 function updateFlyers() { for (const f of flyers) { const nx = f.x + f.dir * FLY_SPEED; let blocked = false; const frontX = f.dir > 0 ? nx + f.w - 1 : nx; const fc = Math.floor(frontX / TILE), t = Math.floor(f.y / TILE), b = Math.floor((f.y + f.h - 1) / TILE); for (let r = t; r <= b; r++) if (isSolid(fc, r)) blocked = true; if (nx < 0 || nx + f.w > COLS*TILE) blocked = true; if (blocked) f.dir = -f.dir; else f.x = nx; } }
 function checkStack(a, b) { if (a.vy >= 0 && a.x + a.w > b.x && a.x < b.x + b.w && a.prevY + a.h <= b.y + 2 && a.y + a.h >= b.y - 2) { a.y = b.y - a.h; a.vy = 0; a.onGround = true; } }
 function overlap(x1,y1,w1,h1,x2,y2,w2,h2) { return x1 < x2+w2 && x1+w1 > x2 && y1 < y2+h2 && y1+h1 > y2; }
-function hurtPlayer(p) { spawnParticles(p.x + p.w/2, p.y + p.h/2, '#ff6b6b', 12, 4); sfx.hurt(); p.x = p.spawnX; p.y = p.spawnY; p.vx = 0; p.vy = 0; p.iceVx = 0; p.touchedGoal = false; hurtFlash = 60; }
-function checkSpikes(p) { const l = Math.floor(p.x / TILE), rr = Math.floor((p.x + p.w - 1) / TILE), t = Math.floor(p.y / TILE), b = Math.floor((p.y + p.h - 1) / TILE); for (let r = t; r <= b; r++) for (let c = l; c <= rr; c++) { if (grid[r] && grid[r][c] === '^') { hurtPlayer(p); return true; } } return false; }
+function hurtPlayer(p) {
+  if (p.hurtTimer > 0) return false;
+  p.hurtTimer = 60;
+  spawnParticles(p.x + p.w/2, p.y + p.h/2, '#ff6b6b', 12, 4);
+  sfx.hurt();
+  p.x = p.spawnX; p.y = p.spawnY; p.vx = 0; p.vy = 0; p.iceVx = 0; p.touchedGoal = false;
+  hurtFlash = 60;
+  return true;
+}
+function checkSpikes(p) { const l = Math.floor(p.x / TILE), rr = Math.floor((p.x + p.w - 1) / TILE), t = Math.floor(p.y / TILE), b = Math.floor((p.y + p.h - 1) / TILE); for (let r = t; r <= b; r++) for (let c = l; c <= rr; c++) { if (grid[r] && (grid[r][c] === '^' || grid[r][c] === 'I')) { hurtPlayer(p); return true; } } return false; }
 function checkMobHit(p) { for (const m of mobs) { if (overlap(p.x, p.y, p.w, p.h, m.x, m.y, m.w, m.h)) { hurtPlayer(p); return true; } } return false; }
 function checkFlyerHit(p) { for (const f of flyers) { if (overlap(p.x, p.y, p.w, p.h, f.x, f.y, f.w, f.h)) { hurtPlayer(p); return true; } } return false; }
 function isLaserOn() { return (laserTimer % 120) < 45; }
@@ -480,12 +457,38 @@ function checkLasers(p) {
   }
   return false;
 }
-function checkProjectiles() { for (let i = projectiles.length - 1; i >= 0; i--) { const pr = projectiles[i]; pr.x += pr.vx; const c = Math.floor((pr.x + pr.w/2) / TILE), r = Math.floor((pr.y + pr.h/2) / TILE); if (c < 0 || c >= COLS || r < 0 || r >= ROWS) { projectiles.splice(i, 1); continue; } const tt = grid[r][c]; if (tt === '#' || tt === '>' || tt === '<' || (tt === 'D' && !platePressed) || (tt === 'e' && !tempPlatePressed)) { projectiles.splice(i, 1); continue; } if (hurtFlash === 0) { for (let j = 0; j < 2; j++) { const p = players[j]; if (p && overlap(p.x, p.y, p.w, p.h, pr.x, pr.y, pr.w, pr.h)) { hurtPlayer(p); projectiles.splice(i, 1); break; } } } } }
+function checkProjectiles() {
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const pr = projectiles[i]; pr.x += pr.vx;
+    const c = Math.floor((pr.x + pr.w/2) / TILE), r = Math.floor((pr.y + pr.h/2) / TILE);
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) { projectiles.splice(i, 1); continue; }
+    const tt = grid[r][c];
+    if (tt === '#' || tt === '>' || tt === '<' || (tt === 'D' && !platePressed) || (tt === 'e' && !tempPlatePressed)) { projectiles.splice(i, 1); continue; }
+    for (let j = 0; j < 2; j++) {
+      const p = players[j];
+      if (p && overlap(p.x, p.y, p.w, p.h, pr.x, pr.y, pr.w, pr.h)) {
+        if (hurtPlayer(p)) { projectiles.splice(i, 1); break; }
+      }
+    }
+  }
+}
 function checkPlates() {
-  platePressed = false;
   tempPlatePressed = false;
-  for (const p of players) { if (!p) continue; const c = Math.floor((p.x + p.w/2) / TILE), r = Math.floor((p.y + p.h - 1) / TILE); if (r >= 0 && r < ROWS && c >= 0 && c < COLS && grid[r] && grid[r][c]) { if (grid[r][c] === '_') platePressed = true; if (grid[r][c] === 'o') tempPlatePressed = true; } }
-  for (const cr of crates) { const c = Math.floor((cr.x + cr.w/2) / TILE), r = Math.floor((cr.y + cr.h - 1) / TILE); if (r >= 0 && r < ROWS && c >= 0 && c < COLS && grid[r] && grid[r][c]) { if (grid[r][c] === '_') platePressed = true; if (grid[r][c] === 'o') tempPlatePressed = true; } }
+  for (const p of players) {
+    if (!p) continue;
+    const c = Math.floor((p.x + p.w/2) / TILE), r = Math.floor((p.y + p.h - 1) / TILE);
+    if (r >= 0 && r < ROWS && c >= 0 && c < COLS && grid[r] && grid[r][c]) {
+      if (grid[r][c] === '_') platePressed = true;
+      if (grid[r][c] === 'o') tempPlatePressed = true;
+    }
+  }
+  for (const cr of crates) {
+    const c = Math.floor((cr.x + cr.w/2) / TILE), r = Math.floor((cr.y + cr.h - 1) / TILE);
+    if (r >= 0 && r < ROWS && c >= 0 && c < COLS && grid[r] && grid[r][c]) {
+      if (grid[r][c] === '_') platePressed = true;
+      if (grid[r][c] === 'o') tempPlatePressed = true;
+    }
+  }
 }
 function checkBossButtons() {
   if (!bossAlive) return;
@@ -509,36 +512,39 @@ function checkBossButtons() {
 }
 function bossDefeated() { if (!bossAlive) return; bossAlive = false; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (grid[r][c] === 'X') grid[r][c] = '.'; platePressed = true; setMessage('Босс побеждён! Проход открыт!', 180); sfx.win(); }
 
-/* ===== БОСС НЕБЕС ===== */
 function updateSkyBoss() {
   if (!skyBoss) return;
   const sb = skyBoss;
   if (sb.hitCooldown > 0) sb.hitCooldown--;
   sb.timer++;
-  if (sb.laserWarn > 0) sb.laserWarn--;
-  if (sb.laserActive > 0) sb.laserActive--;
+  if (sb.laserWarn > 0) {
+    sb.laserWarn--;
+    if (sb.laserWarn === 0) sb.laserActive = 25;
+  } else if (sb.laserActive > 0) {
+    sb.laserActive--;
+  }
   if (sb.windTimer > 0) { sb.windTimer--; if (sb.windTimer === 0) sb.windDir = 0; }
   if (sb.coreOpen) { sb.coreTimer--; if (sb.coreTimer <= 0) { sb.coreOpen = false; sb.state = 'idle'; sb.timer = 0; } }
   if (sb.state === 'idle' && sb.timer >= 180) {
-    sb.state = 'laser'; sb.timer = 0;
-    sb.laserCol = Math.floor(Math.random() * (COLS - 2)) + 1;
-    sb.laserWarn = 45; sb.laserActive = 25;
-    sfx.boss();
+    sb.attackCount = (sb.attackCount || 0) + 1;
+    if (sb.attackCount % 3 === 0) {
+      sb.coreOpen = true; sb.coreTimer = 180; sb.state = 'core'; sb.timer = 0;
+      setMessage('Ядро открыто! Бей!', 120); sfx.portal();
+    } else {
+      sb.state = 'laser'; sb.timer = 0;
+      sb.laserCol = Math.floor(Math.random() * (COLS - 2)) + 1;
+      sb.laserWarn = 45; sb.laserActive = 0; sfx.boss();
+    }
   }
-  if (sb.state === 'laser' && sb.timer >= 90) { sb.state = 'idle'; sb.timer = 0; }
-  if (sb.state === 'idle' && sb.timer >= 120 && sb.windTimer === 0 && Math.random() < 0.4) {
+  if (sb.state === 'laser' && sb.timer >= 70) { sb.state = 'idle'; sb.timer = 0; }
+  if (sb.state === 'idle' && sb.timer >= 90 && sb.windTimer === 0 && Math.random() < 0.03) {
     sb.windDir = Math.random() < 0.5 ? -1 : 1;
     sb.windTimer = 120;
-  }
-  if (sb.state === 'idle' && sb.timer >= 240) {
-    sb.coreOpen = true; sb.coreTimer = 180; sb.state = 'core'; sb.timer = 0;
-    setMessage('Ядро открыто! Бей!', 120);
-    sfx.portal();
   }
   if (sb.laserActive > 0 && sb.laserCol >= 0) {
     const lx = sb.laserCol * TILE;
     for (let i = 0; i < 2; i++) {
-      const p = players[i]; if (!p || hurtFlash > 0) continue;
+      const p = players[i]; if (!p || p.hurtTimer > 0) continue;
       if (p.x < lx + TILE && p.x + p.w > lx) hurtPlayer(p);
     }
   }
@@ -578,7 +584,6 @@ function skyBossDefeated() {
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (grid[r][c] === 'X') grid[r][c] = '.';
 }
 
-/* ===== ЛЕДЯНОЙ БОСС ===== */
 function updateIceBoss() {
   if (!iceBoss) return;
   const ib = iceBoss;
@@ -586,13 +591,11 @@ function updateIceBoss() {
   ib.timer++;
   ib.shootTimer++;
   ib.freezeTimer++;
-  // Стреляет льдинами каждые 90 кадров
   if (ib.shootTimer >= 90) {
     ib.shootTimer = 0;
     projectiles.push({ x: ib.x + ib.w/2, y: ib.y + ib.h*0.4, w: 26, h: 26, vx: 0, vy: 4, ice: true });
     sfx.boss();
   }
-  // Замораживает пол каждые 240 кадров
   if (ib.freezeTimer >= 240) {
     ib.freezeTimer = 0;
     ib.freezeCols = [];
@@ -605,14 +608,12 @@ function updateIceBoss() {
     }
     setMessage('Пол заморожен!', 120);
   }
-  // Открывает сердце каждые 300 кадров
   if (ib.state === 'idle' && ib.timer >= 300) {
     ib.coreOpen = true; ib.coreTimer = 180; ib.state = 'core'; ib.timer = 0;
     setMessage('Сердце открыто! Бей!', 120);
     sfx.portal();
   }
   if (ib.coreOpen) { ib.coreTimer--; if (ib.coreTimer <= 0) { ib.coreOpen = false; ib.state = 'idle'; ib.timer = 0; } }
-  // Удар по сердцу
   if (ib.coreOpen && ib.hitCooldown === 0) {
     for (let i = 0; i < 2; i++) {
       const p = players[i]; if (!p) continue;
@@ -627,7 +628,6 @@ function updateIceBoss() {
       }
     }
   }
-  // Проверка льдин
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const pr = projectiles[i];
     if (pr.ice) {
@@ -635,12 +635,10 @@ function updateIceBoss() {
       const c = Math.floor((pr.x + pr.w/2) / TILE), r = Math.floor((pr.y + pr.h/2) / TILE);
       if (r >= ROWS) { projectiles.splice(i, 1); continue; }
       if (grid[r] && grid[r][c] === '#') { projectiles.splice(i, 1); continue; }
-      if (hurtFlash === 0) {
-        for (let j = 0; j < 2; j++) {
-          const p = players[j];
-          if (p && overlap(p.x, p.y, p.w, p.h, pr.x, pr.y, pr.w, pr.h)) {
-            hurtPlayer(p); projectiles.splice(i, 1); break;
-          }
+      for (let j = 0; j < 2; j++) {
+        const p = players[j];
+        if (p && overlap(p.x, p.y, p.w, p.h, pr.x, pr.y, pr.w, pr.h)) {
+          if (hurtPlayer(p)) { projectiles.splice(i, 1); break; }
         }
       }
     }
@@ -667,12 +665,16 @@ function update() {
   if (hurtFlash > 0) hurtFlash--;
   laserTimer++;
   updateParticles();
+  for (let i = 0; i < 2; i++) if (players[i] && players[i].hurtTimer > 0) players[i].hurtTimer--;
   if (won) {
     const info = chapterOfLevel[level];
     if (!portalActive && isChapterEnd(level) && info.chapter < CHAPTERS.length - 1) startPortal();
     if (portalActive) { updatePortal(); return; }
     winTimer--;
-    if (winTimer <= 0 && level < ALL_LEVELS.length - 1) { markCompleted(level); loadLevel(level + 1); }
+    if (winTimer <= 0) {
+      markCompleted(level);
+      if (level < ALL_LEVELS.length - 1) loadLevel(level + 1);
+    }
     return;
   }
   updateMobs(); updateFlyers();
@@ -690,7 +692,6 @@ function update() {
     const frozen = getFreezeAt(p.x, p.y, p.w, p.h);
     const sp = frozen ? SPEED * 0.5 : SPEED;
     if (onIce) {
-      // Скольжение: инерция
       if (inp.left) p.iceVx = Math.max(-sp, p.iceVx - 0.5);
       else if (inp.right) p.iceVx = Math.min(sp, p.iceVx + 0.5);
       else p.iceVx *= 0.97;
@@ -709,14 +710,28 @@ function update() {
     if (p.squash > 0) p.squash *= 0.85; if (p.squash < 0.05) p.squash = 0;
     const wd = getWindDirAt(p.x, p.y, p.w, p.h); if (wd !== 0) { p.vx = wd * 2.2; p.x += p.vx; resolveX(p); p.vx = 0; }
     for (const cr of crates) { if (p.vy >= 0 && p.x + p.w > cr.x && p.x < cr.x + cr.w && p.prevY + p.h <= cr.y + 2 && p.y + p.h >= cr.y - 2) { p.y = cr.y - p.h; p.vy = 0; p.onGround = true; } }
-    if (p.onGround) { const fc = Math.floor((p.x + p.w/2) / TILE); const frT = Math.floor((p.y + p.h - 2) / TILE); const tileT = grid[frT] ? grid[frT][fc] : '.'; if (tileT === 'T') { p.vy = BOUNCE_VY; p.onGround = false; p.squash = 1; sfx.bounce(); } else { const frC = Math.floor((p.y + p.h + 1) / TILE); const tileC = grid[frC] ? grid[frC][fc] : '.'; if (tileC === '>' || tileC === '<') { const dir = tileC === '>' ? 1 : -1, dx = dir * 4.5, nx = p.x + dx; let blocked = false; for (const cr of crates) { if (nx < cr.x + cr.w && nx + p.w > cr.x && p.y < cr.y + cr.h && p.y + p.h > cr.y) { if (!tryMoveCrate(cr, dx, p)) blocked = true; break; } } if (!blocked) { p.x = nx; resolveX(p); } } } }
-    // Ломающаяся платформа: если стоим на '-' — она исчезает
     if (p.onGround) {
       const fc = Math.floor((p.x + p.w/2) / TILE);
-      const frC = Math.floor((p.y + p.h + 1) / TILE);
-      if (grid[frC] && grid[frC][fc] === '-') {
-        grid[frC][fc] = '.';
-        spawnParticles(fc*TILE + TILE/2, frC*TILE + TILE/2, '#a0e0ff', 8, 3);
+      const frT = Math.floor((p.y + p.h - 2) / TILE);
+      const tileT = grid[frT] ? grid[frT][fc] : '.';
+      if (tileT === 'T') { p.vy = BOUNCE_VY; p.onGround = false; p.squash = 1; sfx.bounce(); }
+      else {
+        const frC = Math.floor((p.y + p.h + 1) / TILE);
+        const tileC = grid[frC] ? grid[frC][fc] : '.';
+        if (tileC === '>' || tileC === '<') {
+          const dir = tileC === '>' ? 1 : -1, dx = dir * 4.5, nx = p.x + dx;
+          let blocked = false;
+          for (const cr of crates) { if (nx < cr.x + cr.w && nx + p.w > cr.x && p.y < cr.y + cr.h && p.y + p.h > cr.y) { if (!tryMoveCrate(cr, dx, p)) blocked = true; break; } }
+          if (!blocked) { p.x = nx; resolveX(p); }
+        } else if (tileC === '-') {
+          const key = fc + ',' + frC;
+          crumbling[key] = (crumbling[key] || 0) + 1;
+          if (crumbling[key] >= 20) {
+            grid[frC][fc] = '.';
+            delete crumbling[key];
+            spawnParticles(fc*TILE + TILE/2, frC*TILE + TILE/2, '#a0e0ff', 8, 3);
+          }
+        }
       }
     }
     if (p.x < 0) p.x = 0; if (p.x + p.w > COLS*TILE) p.x = COLS*TILE - p.w;
@@ -725,11 +740,18 @@ function update() {
     else if (p.y > ROWS*TILE + 60) { hurtPlayer(p); }
   }
   if (players[0] && players[1]) { checkStack(players[0], players[1]); checkStack(players[1], players[0]); }
-  if (hurtFlash === 0) { for (let i = 0; i < 2; i++) { if (!players[i]) continue; if (checkSpikes(players[i])) continue; if (checkMobHit(players[i])) continue; if (checkFlyerHit(players[i])) continue; checkLasers(players[i]); } }
+  for (let i = 0; i < 2; i++) {
+    const p = players[i];
+    if (!p || p.hurtTimer > 0) continue;
+    if (checkSpikes(p)) continue;
+    if (checkMobHit(p)) continue;
+    if (checkFlyerHit(p)) continue;
+    checkLasers(p);
+  }
   checkPlates(); checkBossButtons();
   for (let i = 0; i < 2; i++) { const p = players[i]; if (!p) continue; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (grid[r] && grid[r][c] === 'G' && overlap(p.x,p.y,p.w,p.h,c*TILE,r*TILE,TILE,TILE)) p.touchedGoal = true; }
   if (skyBoss || iceBoss) { for (let i = 0; i < 2; i++) if (players[i]) players[i].touchedGoal = false; }
-  if (players[0] && players[1] && players[0].touchedGoal && players[1].touchedGoal && !skyBoss && !iceBoss) {
+  if (players[0] && players[1] && players[0].touchedGoal && players[1].touchedGoal && !skyBoss && !iceBoss && !bossAlive) {
     won = true; winTimer = 90;
     sfx.win();
     spawnParticles(players[0].x + players[0].w/2, players[0].y + players[0].h/2, '#7dff9e', 20, 5);
@@ -738,7 +760,6 @@ function update() {
   }
 }
 
-/* ===== РЕНДЕР ===== */
 function roundRect(x,y,w,h,r) { ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); }
 function drawPlayer(p) {
   const sq = p.squash || 0;
@@ -851,19 +872,16 @@ function drawIceBoss() {
   roundRect(ib.x, by, ib.w, ib.h, 24); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.2)';
   roundRect(ib.x+8, by+8, ib.w-16, ib.h*0.35, 16); ctx.fill();
-  // Сосульки на голове
   ctx.fillStyle = '#e0f4ff';
   for (let i = 0; i < 5; i++) {
     const ix = ib.x + 20 + i * (ib.w-40)/4;
     ctx.beginPath(); ctx.moveTo(ix-6, by); ctx.lineTo(ix, by-20); ctx.lineTo(ix+6, by); ctx.closePath(); ctx.fill();
   }
-  // Глаза
   const ey = by + ib.h*0.4;
   ctx.fillStyle = ib.coreOpen ? '#fff36b' : '#a0e0ff';
   ctx.beginPath(); ctx.arc(cx - 24, ey, 10, 0, Math.PI*2); ctx.arc(cx + 24, ey, 10, 0, Math.PI*2); ctx.fill();
   ctx.fillStyle = '#fff';
   ctx.beginPath(); ctx.arc(cx - 24, ey, 4, 0, Math.PI*2); ctx.arc(cx + 24, ey, 4, 0, Math.PI*2); ctx.fill();
-  // Сердце
   const coreY = by + ib.h*0.55;
   ctx.fillStyle = ib.coreOpen ? '#fff36b' : '#2a1a3a';
   ctx.beginPath(); ctx.arc(cx, coreY, ib.coreOpen ? 20 : 14, 0, Math.PI*2); ctx.fill();
